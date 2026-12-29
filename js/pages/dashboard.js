@@ -7,7 +7,7 @@ function renderDashboard() {
   const dayInfo = days[c.selectedDay];if(!dayInfo)return;
   const signature=JSON.stringify([campaignKey(store.activeFestival,store.activeYearBE),c.startDate,c.endDate,c.selectedDay,c.base,c.records,brand.theme,brand.autoFestivalTheme,brand.nyPalette,brand.skPalette]);
   if(signature===lastDashboardRenderV3&&trendChartInstance&&unitChartInstance)return;lastDashboardRenderV3=signature;applyFestivalVibe(store.activeFestival);
-  const selected=[dayInfo],elapsed=days.slice(0,c.selectedDay+1),dailyMetric=k=>metricStatV3(c,selected,k),cumMetric=k=>metricStatV3(c,elapsed,k),unitMetric=(k,i)=>metricStatV3(c,elapsed,k,i),fmt=metricTextV3;
+  const selected=[dayInfo],elapsed=days.slice(0,c.selectedDay+1),dailyMetric=k=>metricStatV3(c,selected,k),cumMetric=k=>metricStatV3(c,elapsed,k),unitMetric=(k,i)=>metricStatV3(c,elapsed,k,i),fmt=st=>st.known?(st.complete?"":"≥")+st.sum.toLocaleString("en-US"):"—";
   const daily = computeDayTotals(c, dayInfo.iso);
   const cum = computeCumulative(c, days, c.selectedDay);
 
@@ -131,8 +131,11 @@ function renderDashboard() {
   if(typeof Chart==="undefined"){ensureFeatureLibraryV3("chart").then(()=>{if(currentPage==="dashboard")renderDashboard();}).catch(()=>{});return;}
   if (typeof Chart !== "undefined") {
     const labels = days.map(d => d.short);
-    const accData = days.map(d=>{const t=metricStatV3(c,[d],"event");return t.complete?t.sum:null});
-    const svcData = days.map(d=>{const t=metricStatV3(c,[d],"svcTotalAll");return t.complete?t.sum:null});
+    const chartValues=stats=>stats.map(t=>t.known>0?t.sum:null);
+    const accStats=days.map(d=>metricStatV3(c,[d],"event")),svcStats=days.map(d=>metricStatV3(c,[d],"svcTotalAll"));
+    const unitStats=["event","hurt","dead"].map(k=>UNITS.map((_,i)=>unitMetric(k,i)));
+    const chartNotes=stats=>({display:stats.some(t=>!t.complete),text:"ข้อมูลบางส่วน (≥) • ช่องว่าง = ยังไม่มีข้อมูล",color:"#475569",font:{family:"IBM Plex Sans Thai",size:11}});
+    const chartTooltip={callbacks:{label:context=>{const t=context.dataset.evidenceStats[context.dataIndex];return context.dataset.label+": "+fmt(t)+(t.complete?"":" ("+t.known+"/"+t.total+")");}}};
 
     const trendCtx = document.getElementById("trendChart").getContext("2d");
     if (trendChartInstance) trendChartInstance.destroy();
@@ -143,7 +146,7 @@ function renderDashboard() {
           {
             type: "bar",
             label: "อุบัติเหตุ (ครั้ง)",
-            data: accData,
+            data: chartValues(accStats), evidenceStats: accStats,
             backgroundColor: "#FF6B00",
             hoverBackgroundColor: "#FF8533",
             borderRadius: 10,
@@ -153,7 +156,7 @@ function renderDashboard() {
           {
             type: "line",
             label: "ผู้รับบริการรวม",
-            data: svcData,
+            data: chartValues(svcStats), evidenceStats: svcStats,
             borderColor: "#00B887",
             backgroundColor: "rgba(0, 184, 135, 0.16)",
             borderWidth: 2.8,
@@ -173,6 +176,7 @@ function renderDashboard() {
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
+          subtitle: chartNotes([...accStats,...svcStats]), tooltip: chartTooltip,
           legend: {
             position: "bottom",
             labels: { color: "#1E293B", font: { family: "IBM Plex Sans Thai", size: 12, weight: "600" }, boxWidth: 11, boxHeight: 11, usePointStyle: true, pointStyle: "circle", padding: 16 }
@@ -193,9 +197,9 @@ function renderDashboard() {
       data: {
         labels: UNITS.map(u => u.replace("หมวดทางหลวง", "หมวดฯ ")),
         datasets: [
-          { label: "อุบัติเหตุ", data: UNITS.map((_,i)=>{const t=unitMetric("event",i);return t.complete?t.sum:null}), backgroundColor: "#FF6B00", hoverBackgroundColor: "#FF8533", borderRadius: 6 },
-          { label: "บาดเจ็บ", data: UNITS.map((_,i)=>{const t=unitMetric("hurt",i);return t.complete?t.sum:null}), backgroundColor: "#0091FF", hoverBackgroundColor: "#33A7FF", borderRadius: 6 },
-          { label: "เสียชีวิต", data: UNITS.map((_,i)=>{const t=unitMetric("dead",i);return t.complete?t.sum:null}), backgroundColor: "#FF2442", hoverBackgroundColor: "#FF4D66", borderRadius: 6 }
+          { label: "อุบัติเหตุ", data: chartValues(unitStats[0]), evidenceStats: unitStats[0], backgroundColor: "#FF6B00", hoverBackgroundColor: "#FF8533", borderRadius: 6 },
+          { label: "บาดเจ็บ", data: chartValues(unitStats[1]), evidenceStats: unitStats[1], backgroundColor: "#0091FF", hoverBackgroundColor: "#33A7FF", borderRadius: 6 },
+          { label: "เสียชีวิต", data: chartValues(unitStats[2]), evidenceStats: unitStats[2], backgroundColor: "#FF2442", hoverBackgroundColor: "#FF4D66", borderRadius: 6 }
         ]
       },
       options: {
@@ -203,6 +207,7 @@ function renderDashboard() {
         maintainAspectRatio: false,
         indexAxis: "y",
         plugins: {
+          subtitle: chartNotes(unitStats.flat()), tooltip: chartTooltip,
           legend: {
             position: "bottom",
             labels: { color: "#1E293B", font: { family: "IBM Plex Sans Thai", size: 12, weight: "600" }, boxWidth: 11, boxHeight: 11, usePointStyle: true, pointStyle: "circle", padding: 16 }

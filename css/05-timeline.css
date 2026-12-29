@@ -84,3 +84,16 @@
 .tl-line.empty {
   background: rgba(9, 13, 22, 0.12);
 }
+
+/* Entry section navigator: native buttons, theme shell, no field/Draft reconstruction. */
+.entry-sections-nav-v6 {position:sticky;top:var(--entry-header-offset,112px);z-index:20;min-width:0;background:rgba(255,255,255,.94);border:1px solid var(--accent-border);border-radius:1rem;padding:.375rem;box-shadow:0 4px 14px rgba(9,13,22,.09)}
+.entry-sections-strip-v6 {display:flex;gap:.375rem;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--accent-2) transparent;overscroll-behavior-inline:contain}
+.entry-section-button-v6 {display:inline-flex;align-items:center;justify-content:center;gap:.375rem;flex:0 0 auto;min-height:44px;border:1px solid var(--accent-border);border-radius:.75rem;padding:.4rem .65rem;white-space:nowrap;font-size:.75rem;font-weight:600;color:#334155;background:#fff}
+.entry-section-button-v6[aria-pressed="true"] {color:#fff;background:linear-gradient(140deg,var(--shell-1),var(--shell-2));border-color:var(--accent-2)}
+.entry-section-button-v6:focus-visible {outline:2px solid var(--accent-2);outline-offset:1px}
+.entry-section-icon-v6 {width:1.125rem;height:1.125rem;flex-shrink:0;color:var(--accent-text-dark)}
+.entry-section-button-v6[aria-pressed="true"] .entry-section-icon-v6 {color:var(--accent-1)}
+.entry-panel-v6[hidden],[data-entry-unit-v6][hidden] {display:none !important}
+#btnConfirmEmptyDay {white-space:normal;text-align:center;line-height:1.2;min-width:0}
+#btnConfirmEmptyLabel {overflow-wrap:anywhere}
+@media (min-width:768px){.entry-sections-strip-v6 {flex-wrap:wrap;overflow-x:visible}.entry-section-button-v6 {flex:1 0 auto}}

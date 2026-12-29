@@ -3,13 +3,14 @@ async function runWithExportLock(btnId, fn, options={}) {
   const btn=document.getElementById(btnId);
   if(!btn||btn.dataset.busy==="1")return;
   const hold=campaignScopeV2();
-  if(!reportReadyV3()&&!hold.cached){renderRemoteHoldV2();return;}
+  const ready=()=>options.preview===true?exportContextV5().previewReady:reportReadyV3();
+  if(!ready()&&!hold.cached){renderRemoteHoldV2();return;}
   const campaignId=activeCampaignIdV3(),report=committedCampaignV3(),day=report&&getDayList(report)[report.selectedDay]?.iso,signature=reportSignatureV3();
   if(!day||!signature){renderRemoteHoldV2();return;}
   const guard=()=>currentPage==="export"&&(!options.isCurrent||options.isCurrent());
   const stillSame=()=>{
     const current=committedCampaignV3();
-    return guard()&&activeCampaignIdV3()===campaignId&&!!current&&getDayList(current)[current.selectedDay]?.iso===day&&reportReadyV3()&&reportSignatureV3()===signature;
+    return guard()&&activeCampaignIdV3()===campaignId&&!!current&&getDayList(current)[current.selectedDay]?.iso===day&&ready()&&reportSignatureV3()===signature;
   };
   const fresh=async()=>{
     if(!isApiEnabled())return true;
@@ -44,22 +45,22 @@ const exportFormatsV5=Object.freeze({pdf:"PDF",jpg:"JPG",xlsx:"Excel"});
 function currentExportFormatV5(){const f=document.getElementById("exportFormatV5")?.value;return Object.hasOwn(exportFormatsV5,f)?f:null;}
 function exportContextV5(){
  const c=committedCampaignV3(),days=c?getDayList(c):[],day=days[c?.selectedDay]?.iso??null,format=currentExportFormatV5(),signature=reportSignatureV3();
- return {campaignId:activeCampaignIdV3(),days,day,format,signature,ready:!!day&&!!format&&reportReadyV3()};
+ return {campaignId:activeCampaignIdV3(),days,day,format,signature,previewReady:!!day&&!!format&&!!signature&&!campaignScopeV2().blocked,ready:!!day&&!!format&&reportReadyV3()};
 }
 function refreshExportPreviewV5(){
  if(currentPage!=="export")return;
- const x=exportContextV5(),key=JSON.stringify([x.campaignId,x.day,x.format,x.signature,x.ready]),sel=document.getElementById("exportDayV5");
+ const x=exportContextV5(),key=JSON.stringify([x.campaignId,x.day,x.format,x.signature,x.previewReady,x.ready]),sel=document.getElementById("exportDayV5");
  if(key!==exportPreviewContextV5){exportPreviewContextV5=key;exportPreviewV5=null;exportPreviewSerialV5++;}
  const optionsKey=JSON.stringify(x.days.map(d=>[d.iso,d.full]));
  if(sel.dataset.daysKey!==optionsKey){sel.replaceChildren(...x.days.map(d=>new Option(d.full,d.iso)));sel.dataset.daysKey=optionsKey;}
  sel.disabled=!x.days.length;sel.value=x.day??"";
  const info=x.days.find(d=>d.iso===x.day);document.getElementById("exportFilenamePreview").textContent=info&&x.format?getBaseFileName(info)+"."+x.format:"—";
  const preview=document.getElementById("btnPreviewReportV5"),download=document.getElementById("btnDownloadReportV5"),panel=document.getElementById("exportPreviewPanelV5");
- const matching=!!exportPreviewV5&&exportPreviewV5.context===key&&exportPreviewV5.serial===exportPreviewSerialV5&&x.ready;
+ const matching=!!exportPreviewV5&&exportPreviewV5.context===key&&exportPreviewV5.serial===exportPreviewSerialV5&&x.previewReady;
  panel.classList.toggle("hidden",!matching);
- if(preview.dataset.busy!=="1")preview.disabled=!x.ready||download.dataset.busy==="1";
- if(download.dataset.busy!=="1")download.disabled=!matching||preview.dataset.busy==="1";
- if(matching)document.getElementById("exportPreviewLabelV5").textContent=x.format==="xlsx"?"Excel • ตัวอย่างวันที่เลือก ("+(x.days.findIndex(d=>d.iso===x.day)+1)+" แผ่นงาน)":exportFormatsV5[x.format]+" • "+info.full;
+ if(preview.dataset.busy!=="1")preview.disabled=!x.previewReady||download.dataset.busy==="1";
+ if(download.dataset.busy!=="1")download.disabled=!matching||!x.ready||preview.dataset.busy==="1";
+ if(matching)document.getElementById("exportPreviewLabelV5").textContent=!x.ready?"ตัวอย่างข้อมูลที่บันทึกแล้ว • ยังส่งออกไม่ได้":x.format==="xlsx"?"Excel • ตัวอย่างวันที่เลือก ("+(x.days.findIndex(d=>d.iso===x.day)+1)+" แผ่นงาน)":exportFormatsV5[x.format]+" • "+info.full;
 }
 function selectExportDayV5(iso){
  const x=exportContextV5(),c=getActiveCampaign(),index=getDayList(c).findIndex(d=>d.iso===iso);
@@ -68,11 +69,11 @@ function selectExportDayV5(iso){
 }
 function cancelExportPreviewV5(){exportPreviewV5=null;exportPreviewSerialV5++;refreshExportPreviewV5();}
 async function openExportPreviewV5(){
- refreshExportPreviewV5();const x=exportContextV5();if(!x.ready)return;
+ refreshExportPreviewV5();const x=exportContextV5();if(!x.previewReady)return;
  exportPreviewV5=null;const serial=++exportPreviewSerialV5,key=exportPreviewContextV5;
  const valid=()=>serial===exportPreviewSerialV5&&key===exportPreviewContextV5&&currentExportFormatV5()===x.format;
  refreshExportPreviewV5();
- await runWithExportLock("btnPreviewReportV5",()=>{if(!valid()||!renderReportCanvas())return;exportPreviewV5={serial,context:key};refreshExportPreviewV5();},{format:x.format,preview:true,isCurrent:valid});
+ await runWithExportLock("btnPreviewReportV5",()=>{if(!valid()||!renderReportCanvas({partialPreview:!x.ready}))return;exportPreviewV5={serial,context:key};refreshExportPreviewV5();},{format:x.format,preview:true,isCurrent:valid});
 }
 async function downloadExportPreviewV5(){
  refreshExportPreviewV5();const x=exportContextV5(),receipt=exportPreviewV5;if(!receipt||!x.ready)return;

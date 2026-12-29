@@ -41,9 +41,9 @@ function renderRemoteHoldV2(){
  let alert=document.getElementById("v2-scope-alert-"+name);
  if(!alert){alert=document.createElement("div");alert.id="v2-scope-alert-"+name;alert.className="p-3 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 font-semibold";alert.setAttribute("role","status");page.prepend(alert);}
  const exportHeld=name==="export"&&!reportReady;const blocked=state.blocked||exportHeld;
- alert.textContent=state.blocked?state.message:exportHeld?"ยังไม่มีข้อมูลประจำวันที่บันทึกแล้ว หรือมีร่างรอบันทึก":"";alert.hidden=!blocked;alert.style.display=blocked?"":"none";
+ alert.textContent=state.blocked?state.message:exportHeld?"ข้อมูลยังไม่ครบหรือมีร่างรอบันทึก ดูตัวอย่างข้อมูลที่บันทึกแล้วได้ แต่ยังส่งออกไม่ได้":"";alert.hidden=!blocked;alert.style.display=blocked?"":"none";
  if(name!=="entry"){for(const el of [...page.children]){if(el===alert||name==="export"&&el.id==="exportControlsV5")continue;
- if(blocked&&!(state.cached&&name==="dashboard"&&_scopeStatusV2.get(activeCampaignIdV3())?.hasConfig&&committedCampaignV3())){if(!_scopeHiddenV2.has(el))_scopeHiddenV2.set(el,el.style.display);el.style.display="none";}
+ if(blocked&&!(name==="export"&&el.id==="exportPreviewPanelV5"&&!state.blocked&&committedCampaignV3())&&!(state.cached&&name==="dashboard"&&_scopeStatusV2.get(activeCampaignIdV3())?.hasConfig&&committedCampaignV3())){if(!_scopeHiddenV2.has(el))_scopeHiddenV2.set(el,el.style.display);el.style.display="none";}
  else if(_scopeHiddenV2.has(el)){el.style.display=_scopeHiddenV2.get(el);_scopeHiddenV2.delete(el);}}}
  }
  if(currentPage==="export"&&typeof refreshExportPreviewV5==="function")refreshExportPreviewV5();
