@@ -87,7 +87,7 @@ function setupDailySectionsV6(){
  const nav=document.getElementById("entrySectionsNavV6"),strip=document.getElementById("entrySectionsStripV6");
  if(!nav||!strip||strip.childElementCount)return;
  const icons={services:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',unit:'<path d="M3 21 8 3m13 18L16 3M12 3v4m0 4v3m0 4v3"/>'};
- const defs=[{key:"services",label:"บริการประชาชน",icon:icons.services},...UNITS.map((label,i)=>({key:"unit-"+i,label,icon:icons.unit}))];
+ const defs=[{key:"services",label:"บริการประชาชน",icon:icons.services},...UNITS.map((label,i)=>({key:"unit-"+i,label:label.replace(/^หมวดทางหลวง\s*/,""),icon:icons.unit}))];
  for(const d of defs){const b=document.createElement("button");b.type="button";b.className="entry-section-button-v6";b.dataset.entrySectionV6=d.key;b.setAttribute("aria-pressed","false");
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","entry-section-icon-v6");svg.setAttribute("aria-hidden","true");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.innerHTML=d.icon;
   const label=document.createElement("span");label.textContent=d.label;b.append(svg,label);b.addEventListener("click",()=>showDailySectionV6(d.key,{reveal:true}));strip.append(b);
