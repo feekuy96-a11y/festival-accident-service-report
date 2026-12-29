@@ -100,10 +100,11 @@
 @media (min-width:768px){.entry-sections-strip-v6 {flex-wrap:wrap;overflow-x:visible}.entry-section-button-v6 {flex:1 0 auto}}
 
 /* Keep the existing badges; position the pair on the left outline of the timeline card. */
-.dash-timeline-outline-v17 { position:relative; padding-top:26px!important; overflow:visible; }
-.dash-outline-labels-v17 { position:absolute; top:0; left:16px; z-index:3; display:flex; align-items:center; gap:6px; transform:translateY(-50%); max-width:calc(100% - 32px); min-width:0; }
-.dash-outline-labels-v17 #dashDatePill { flex:0 1 auto; min-width:0; }
-.dash-outline-labels-v17 #dashCumDayBadgeWrap { flex:none; position:relative; }
-@media(min-width:640px){.dash-outline-labels-v17{left:20px;max-width:calc(100% - 40px);}}
+.timeline-outline-v17 { position:relative; padding-top:26px!important; overflow:visible; }
+.timeline-outline-labels-v17 { position:absolute; top:0; left:16px; z-index:3; display:flex; align-items:center; gap:6px; transform:translateY(-50%); max-width:calc(100% - 32px); min-width:0; }
+.timeline-outline-labels-v17 :is(#dashDatePill,#entryDatePill) { flex:0 1 auto; min-width:0; }
+.timeline-outline-labels-v17 :is(#dashCumDayBadgeWrap,#entryDayIndexBadgeWrap) { flex:none; position:relative; }
+@media(min-width:640px){.timeline-outline-labels-v17{left:20px;max-width:calc(100% - 40px);}}
 
-.dash-timeline-outline-v17 > div:first-child { justify-content:flex-end; }
+.timeline-outline-progress-v17,.timeline-entry-progress-v17 { justify-content:flex-end; }
+.timeline-outline-labels-v17 [hidden] { display:none!important; }
