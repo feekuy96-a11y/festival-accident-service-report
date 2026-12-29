@@ -2,6 +2,7 @@
 async function runWithExportLock(btnId, fn) {
   const btn = document.getElementById(btnId);
   if (!btn || btn.dataset.busy === "1") return;
+  if(typeof campaignScopeV2==="function"&&campaignScopeV2().blocked){renderRemoteHoldV2();return;}
   btn.dataset.busy = "1";
   btn.disabled = true;
   const origHtml = btn.innerHTML;
@@ -12,6 +13,7 @@ async function runWithExportLock(btnId, fn) {
     btn.innerHTML = origHtml;
     btn.disabled = false;
     btn.dataset.busy = "0";
+    if(typeof renderRemoteHoldV2==="function")renderRemoteHoldV2();
   }
 }
 
@@ -21,12 +23,13 @@ function backupJsonFile() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `doh_pattani_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `doh_pattani_backup_${thaiNowParts().isoDate}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   showToast("สำรองไฟล์ JSON เรียบร้อย");
 }
 function restoreJsonFile(file) {
+  if(isApiEnabled()){showToast("ยังไม่เปิดกู้คืนทับข้อมูลออนไลน์ กรุณารอตรวจสอบรายการ");return;}
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {

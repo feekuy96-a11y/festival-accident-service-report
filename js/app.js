@@ -39,13 +39,13 @@ function initApp() {
     const dateEl = document.getElementById("liveClockDate");
     const timeEl = document.getElementById("liveClockTime");
     if (!timeEl) return;
-    const now = new Date();
-    const dd = now.getDate();
-    const mm = TH_MONTHS_SHORT[now.getMonth()];
-    const yy = String((now.getFullYear() + 543) % 100).padStart(2, "0");
-    const hh = String(now.getHours()).padStart(2, "0");
-    const mi = String(now.getMinutes()).padStart(2, "0");
-    const ss = String(now.getSeconds()).padStart(2, "0");
+    const now = thaiNowParts();
+    const dd = now.day;
+    const mm = TH_MONTHS_SHORT[now.month - 1];
+    const yy = String((now.year + 543) % 100).padStart(2, "0");
+    const hh = now.hour;
+    const mi = now.minute;
+    const ss = now.second;
     if (dateEl) dateEl.textContent = `${dd} ${mm} ${yy}`;
     timeEl.textContent = `${hh}:${mi}:${ss} น.`;
   }
@@ -157,8 +157,8 @@ function initApp() {
     });
 
   // Festival / Year sync (header + settings)
-  const onFestivalChange = (val) => { store.activeFestival = val; saveStore(); syncAllUI(); showToast(`สลับไปรอบ ${store.activeFestival} ปี ${store.activeYearBE}`); };
-  const onYearChange = (val) => { store.activeYearBE = Number(val); saveStore(); syncAllUI(); showToast(`สลับไปรอบ ${store.activeFestival} ปี ${store.activeYearBE}`); };
+  const onFestivalChange = (val) => { store.activeFestival = val; saveStore(); syncAllUI(); if(isApiEnabled()){renderRemoteHoldV2();pullRemoteState();} showToast(`สลับไปรอบ ${store.activeFestival} ปี ${store.activeYearBE}`); };
+  const onYearChange = (val) => { store.activeYearBE = Number(val); saveStore(); syncAllUI(); if(isApiEnabled()){renderRemoteHoldV2();pullRemoteState();} showToast(`สลับไปรอบ ${store.activeFestival} ปี ${store.activeYearBE}`); };
   document.getElementById("festivalSelect").addEventListener("change", e => onFestivalChange(e.target.value));
   document.getElementById("quickCampaignSelect").addEventListener("change", e => onFestivalChange(e.target.value));
   document.getElementById("yearSelect").addEventListener("change", e => onYearChange(e.target.value));
@@ -178,7 +178,7 @@ function initApp() {
     const diff = Math.round((parseIsoDate(e.target.value) - parseIsoDate(c.startDate)) / 86400000) + 1;
     if (diff > MAX_DAYS) {
       showToast(`รองรับช่วงรายงานสูงสุด ${MAX_DAYS} วัน`);
-      const clamped = parseIsoDate(c.startDate); clamped.setDate(clamped.getDate() + MAX_DAYS - 1); c.endDate = toIsoDate(clamped);
+      const clamped = parseIsoDate(c.startDate); clamped.setUTCDate(clamped.getUTCDate() + MAX_DAYS - 1); c.endDate = toIsoDate(clamped);
     } else { c.endDate = e.target.value; }
     enqueueConfigSync(); syncAllUI();
   });
@@ -233,6 +233,7 @@ function initApp() {
     });
   });
   document.getElementById("btnResetAll").addEventListener("click", () => {
+    if(isApiEnabled()){showToast("ยังไม่เปิดล้างข้อมูลออนไลน์ กรุณารอตรวจสอบรายการ");return;}
     openConfirmModal("รีเซ็ตข้อมูลรอบเทศกาล", `ต้องการล้างข้อมูลทั้งหมดของ${store.activeFestival} ปี ${store.activeYearBE} ใช่หรือไม่?`, "รีเซ็ตทั้งหมด", () => {
       store.campaigns[campaignKey(store.activeFestival, store.activeYearBE)] = createEmptyCampaign(store.activeFestival, store.activeYearBE);
       enqueueCampaignReset(campaignKey(store.activeFestival, store.activeYearBE));
