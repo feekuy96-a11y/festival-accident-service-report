@@ -105,3 +105,12 @@ button:not(.nav-item):not(.bottom-nav-item)>svg:not(.entry-section-icon-v6){flex
 .live-clock-full-v16,.live-clock-divider-v16{display:none;}
 @media(min-width:768px){.live-clock-values-v16{flex-direction:row;gap:7px;}.live-clock-short-v16{display:none;}.live-clock-full-v16,.live-clock-divider-v16{display:inline;}}
 @media(max-width:767px){#liveClockPill{padding-inline:8px;gap:5px;}#liveClockTime{font-size:11px;}}
+
+/* Active tab remains visibly selected without a colored background pill. */
+.bottom-nav .bottom-nav-item{position:relative;padding-bottom:6px;}
+.bottom-nav .bottom-nav-item .bottom-icon-wrap{transition:transform .28s cubic-bezier(.22,.65,.2,1);}
+.bottom-nav .bottom-nav-item.active .bottom-icon-wrap{background:none!important;box-shadow:none!important;color:inherit!important;transform:translateY(-3px);}
+.bottom-nav .bottom-nav-item::after{content:"";position:absolute;left:50%;bottom:0;width:16px;height:3px;border-radius:999px;background:#334155;transform:translateX(-50%) scaleX(.4);opacity:0;transition:opacity .2s ease,transform .24s ease;}
+.bottom-nav .bottom-nav-item.active::after{opacity:1;transform:translateX(-50%) scaleX(1);}
+.bottom-nav .bottom-nav-item.active{color:#0F172A;font-weight:700;}
+@media(prefers-reduced-motion:reduce){.bottom-nav .bottom-nav-item .bottom-icon-wrap,.bottom-nav .bottom-nav-item::after{transition:none!important;}}
