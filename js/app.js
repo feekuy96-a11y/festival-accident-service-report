@@ -1,6 +1,5 @@
 function initApp() {
   const yearOpts = YEARS_BE.map(y => `<option value="${y}">${y}</option>`).join("");
-  document.getElementById("yearSelect").innerHTML = yearOpts;
   document.getElementById("quickYearSelect").innerHTML = yearOpts;
 
   // Sidebar & Mobile Bottom Tab nav clicks
@@ -116,19 +115,17 @@ function initApp() {
       const days = getDayList(c);
       if(!days[c.selectedDay])return;
       const iso = days[c.selectedDay].iso;
-      const rec = ensureRecord(c, iso);
-      rec.acc[ui][field] = val;
+      const rec=ensureRecord(c,iso);beginDailyDraftV4(activeCampaignIdV3(),iso,rec);
+      rec.acc[ui][field]=val;
       // Mirror value between mobile & desktop inputs
       document.querySelectorAll(`#accidentInputBody input[data-ui="${ui}"][data-field="${field}"], #accidentInputBodyMobile input[data-ui="${ui}"][data-field="${field}"]`).forEach(other => {
         if (other !== e.target) other.value = val;
       });
-      if (val !== "" && Number(val) > 0 && rec.confirmedEmpty) {
+      if (val !== "" && rec.confirmedEmpty) {
         rec.confirmedEmpty = false;
         syncConfirmEmptyBtn(rec);
       }
-      rec.updatedAt = new Date().toISOString();
-      saveStore();
-      enqueueDaySync(campaignKey(store.activeFestival, store.activeYearBE), iso, rec);
+      touchDailyDraftV4(rec);refreshDailyConfirmV4();
       validateAccidentRows(rec);
       const daily = computeDayTotals(c, iso);
       document.getElementById("entryDayAccTotalBadge").textContent = "รวม "+metricTextV3(metricStatV3(c,[days[c.selectedDay]],"event"))+" ครั้ง";
@@ -145,15 +142,13 @@ function initApp() {
         const days = getDayList(c);
         if(!days[c.selectedDay])return;
         const iso = days[c.selectedDay].iso;
-        const rec = ensureRecord(c, iso);
-        rec.svc[key] = val;
-        if (key !== "note" && val !== "" && Number(val) > 0 && rec.confirmedEmpty) {
+        const rec=ensureRecord(c,iso);beginDailyDraftV4(activeCampaignIdV3(),iso,rec);
+        rec.svc[key]=val;
+        if (key !== "note" && val !== "" && rec.confirmedEmpty) {
           rec.confirmedEmpty = false;
           syncConfirmEmptyBtn(rec);
         }
-        rec.updatedAt = new Date().toISOString();
-        saveStore();
-        enqueueDaySync(campaignKey(store.activeFestival, store.activeYearBE), iso, rec);
+        touchDailyDraftV4(rec);refreshDailyConfirmV4();
         renderDayPills("entryDayPills", c, days);
       });
     });
@@ -161,9 +156,7 @@ function initApp() {
   // Festival / Year sync (header + settings)
   const onFestivalChange = (val) => { store.activeFestival = val; saveStore(); hydrateCachedScopeV3(); renderRemoteHoldV2(); syncAllUI(); if(isApiEnabled())pullRemoteState(); showToast(`สลับไปรอบ ${store.activeFestival} ปี ${store.activeYearBE}`); };
   const onYearChange = (val) => { store.activeYearBE = Number(val); saveStore(); hydrateCachedScopeV3(); renderRemoteHoldV2(); syncAllUI(); if(isApiEnabled())pullRemoteState(); showToast(`สลับไปรอบ ${store.activeFestival} ปี ${store.activeYearBE}`); };
-  document.getElementById("festivalSelect").addEventListener("change", e => onFestivalChange(e.target.value));
   document.getElementById("quickCampaignSelect").addEventListener("change", e => onFestivalChange(e.target.value));
-  document.getElementById("yearSelect").addEventListener("change", e => onYearChange(e.target.value));
   document.getElementById("quickYearSelect").addEventListener("change", e => onYearChange(e.target.value));
 
   // Dates
@@ -204,17 +197,12 @@ function initApp() {
       document.getElementById(id).addEventListener("blur",e=>{if(e.target.value==="")e.target.value=getActiveCampaign().base[key];});
     });
 
-  // Confirm Empty Day (Mark as Zero / Complete Day)
-  document.getElementById("btnConfirmEmptyDay").addEventListener("click", () => {
-    const c = getActiveCampaign(), days = getDayList(c), d = days[c.selectedDay];if(!d)return;
-    const rec = ensureRecord(c, d.iso);
-    if(!rec.confirmedEmpty&&[...['centerUser','restCount','restUser','allCount','allUser','toiletUser','truckHelp'].map(k=>rec.svc[k]),...rec.acc.flatMap(r=>[r.event,r.dead,r.hurt])].some(v=>knownMetricV3(v)&&Number(v)>0)){showToast("\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e2d\u0e22\u0e39\u0e48");return;}
-    rec.confirmedEmpty = !rec.confirmedEmpty;
-    rec.updatedAt = new Date().toISOString();
-    saveStore();
-    enqueueDaySync(campaignKey(store.activeFestival, store.activeYearBE), d.iso, rec);
-    syncAllUI();
-    showToast(rec.confirmedEmpty ? `ยืนยัน ${d.label} (${d.short}) ไม่มีข้อมูลแล้ว` : `ยกเลิกการยืนยัน ${d.label}`);
+  // Explicit per-day submission. Empty untouched means explicit no-data confirmation.
+  document.getElementById("btnConfirmEmptyDay").addEventListener("click",()=>{
+    const c=getActiveCampaign(),d=getDayList(c)[c.selectedDay],id=activeCampaignIdV3();if(!d||document.getElementById('btnConfirmEmptyDay').disabled)return;
+    const r=ensureRecord(c,d.iso),dirty=dailyDraftDirtyV4(r),hasData=dailyNumericPresentV4(r);
+    beginDailyDraftV4(id,d.iso,r);r.confirmedEmpty=!dirty&&!hasData&&!r.confirmedEmpty;
+    if(submitDailyDraftV4(id,d.iso,r)){refreshDailyConfirmV4();renderRemoteHoldV2();}
   });
 
   // Confirm Modal buttons
@@ -234,11 +222,8 @@ function initApp() {
     const receipt=JSON.stringify(c.records[d.iso]||null);
     openConfirmModal("ล้างข้อมูลประจำวัน", `ต้องการล้างตัวเลขและยกเลิกสถานะยืนยันของ ${d.label} (${d.short}) ใช่หรือไม่?`, "ล้างข้อมูล", () => {
       if(activeCampaignIdV3()!==campaignId||getActiveCampaign()!==c||getDayList(c)[c.selectedDay]?.iso!==d.iso||JSON.stringify(c.records[d.iso]||null)!==receipt)return;
-      c.records[d.iso] = { ...emptyDay(), updatedAt: new Date().toISOString() };
-      saveStore();
-      enqueueDaySync(campaignId, d.iso, c.records[d.iso]);
-      syncAllUI();
-      showToast(`ล้างข้อมูล ${d.label} แล้ว`);
+      const old=ensureRecord(c,d.iso),meta=beginDailyDraftV4(campaignId,d.iso,old);c.records[d.iso]={...emptyDay(),updatedAt:old.updatedAt,_dailyDraftV4:{...meta}};
+      if(submitDailyDraftV4(campaignId,d.iso,c.records[d.iso]))syncAllUI();
     });
   });
   document.getElementById("btnResetAll").addEventListener("click", () => {
@@ -260,9 +245,11 @@ function initApp() {
   });
 
   // Exports (with busy lock & spinner)
-  document.getElementById("btnExportExcel").addEventListener("click", () => runWithExportLock("btnExportExcel", exportExcel));
-  document.getElementById("btnExportPdf").addEventListener("click", () => runWithExportLock("btnExportPdf", exportPdf));
-  document.getElementById("btnExportJpg").addEventListener("click", () => runWithExportLock("btnExportJpg", exportJpg));
+  document.getElementById("exportDayV5").addEventListener("change",e=>selectExportDayV5(e.target.value));
+  document.getElementById("exportFormatV5").addEventListener("change",refreshExportPreviewV5);
+  document.getElementById("btnPreviewReportV5").addEventListener("click",openExportPreviewV5);
+  document.getElementById("btnDownloadReportV5").addEventListener("click",downloadExportPreviewV5);
+  document.getElementById("btnCancelPreviewV5").addEventListener("click",cancelExportPreviewV5);
 
   // System Appearance / Branding / 4-Theme Listeners
   document.getElementById("setSystemTitle").addEventListener("input", (e) => {

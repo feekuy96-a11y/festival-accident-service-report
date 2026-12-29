@@ -33,7 +33,7 @@ function campaignScopeV2(){
  return {blocked:false,message:""};
 }
 function committedCampaignV3(){const c=getActiveCampaign();if(!isApiEnabled())return c;if(!_scopeStatusV2.get(activeCampaignIdV3())?.verified||!c.committedConfig)return null;const currentDay=c.selectedDateV3||getDayList(c)[c.selectedDay]?.iso;const committed={...c,...configFieldsV3(c.committedConfig),records:c.committedRecords||{}};const days=getDayList(committed);const index=days.findIndex(x=>x.iso===currentDay);committed.selectedDay=index>=0?index:Math.min(Math.max(0,c.selectedDay),Math.max(0,days.length-1));return committed;}
-function reportReadyV3(){const c=committedCampaignV3(),day=c&&getDayList(c)[c.selectedDay],q=readQueue(),id=activeCampaignIdV3();return !campaignScopeV2().blocked&&!!day&&Object.values(c.base).every(knownMetricV3)&&getDayList(c).every((d,i)=>i<=c.selectedDay||c.records[d.iso]?reportDayKnownV3(c,d):true)&&!Object.keys(q).some(k=>k==="config:"+id||k.startsWith("day:"+id+":")||k.startsWith("review:config:"+id+":")||k.startsWith("review:day:"+id+":"));}
+function reportReadyV3(){const c=committedCampaignV3(),day=c&&getDayList(c)[c.selectedDay],q=readQueue(),id=activeCampaignIdV3();return !campaignScopeV2().blocked&&!!day&&!hasUnconfirmedDailyDraftsV4(id)&&Object.values(c.base).every(knownMetricV3)&&getDayList(c).every((d,i)=>i<=c.selectedDay||c.records[d.iso]?reportDayKnownV3(c,d):true)&&!Object.keys(q).some(k=>k==="config:"+id||k.startsWith("day:"+id+":")||k.startsWith("review:config:"+id+":")||k.startsWith("review:day:"+id+":"));}
 function reportSignatureV3(){const c=committedCampaignV3();return c?JSON.stringify([activeCampaignIdV3(),c.startDate,c.endDate,c.base,c.committedConfig?.revision,c.selectedDay,c.records]):null;}
 function renderRemoteHoldV2(){
  const state=campaignScopeV2(),reportReady=reportReadyV3();
@@ -42,11 +42,11 @@ function renderRemoteHoldV2(){
  if(!alert){alert=document.createElement("div");alert.id="v2-scope-alert-"+name;alert.className="p-3 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 font-semibold";alert.setAttribute("role","status");page.prepend(alert);}
  const exportHeld=name==="export"&&!reportReady;const blocked=state.blocked||exportHeld;
  alert.textContent=state.blocked?state.message:exportHeld?"ยังไม่มีข้อมูลประจำวันที่บันทึกแล้ว หรือมีร่างรอบันทึก":"";alert.hidden=!blocked;alert.style.display=blocked?"":"none";
- if(name!=="entry"){for(const el of [...page.children]){if(el===alert)continue;
+ if(name!=="entry"){for(const el of [...page.children]){if(el===alert||name==="export"&&el.id==="exportControlsV5")continue;
  if(blocked&&!(state.cached&&name==="dashboard"&&_scopeStatusV2.get(activeCampaignIdV3())?.hasConfig&&committedCampaignV3())){if(!_scopeHiddenV2.has(el))_scopeHiddenV2.set(el,el.style.display);el.style.display="none";}
  else if(_scopeHiddenV2.has(el)){el.style.display=_scopeHiddenV2.get(el);_scopeHiddenV2.delete(el);}}}
  }
- for(const id of ["btnExportExcel","btnExportPdf","btnExportJpg"]){const el=document.getElementById(id);if(el&&el.dataset.busy!=="1")el.disabled=!reportReady;}
+ if(currentPage==="export"&&typeof refreshExportPreviewV5==="function")refreshExportPreviewV5();
  renderSyncStatusV3();
 }
 
@@ -137,7 +137,7 @@ function applyRecoveryV3(snapshot,mode){
   const ns=JSON.parse(JSON.stringify(store)),c=ns.campaigns[target.id],latest=fresh.latest,currentLocal=target.day?c.records[target.day]?.updatedAt:c.configUpdatedAt,selectedLocal=target.day?desc.version.data?.record?.updatedAt:desc.version.updatedAt||desc.version.data?.updatedAt,versionTimes=originalVersions.map(v=>target.day?v.version.data?.record?.updatedAt:v.version.updatedAt||v.version.data?.updatedAt).filter(Boolean);
   if(currentLocal&&currentLocal!==latest?.updatedAt&&!versionTimes.includes(currentLocal)&&(mode==="reapply"||active||!Object.hasOwn(q,k)))return false;
   if(mode==="reapply"){
-   if(Object.hasOwn(q,k))return false;const job={...fresh.job,stamp:recoveryStampV3(q)};q[k]=job;
+   if(Object.hasOwn(q,k))return false;const job={...fresh.job,stamp:recoveryStampV3(q),...(target.day?{dailyConfirmV4:true}:{})};q[k]=job;
    if(target.day)c.records[target.day]={...job.data.record};else{Object.assign(c,configFieldsV3(job.data));c.configUpdatedAt=job.updatedAt;}
   }else if((active||!Object.hasOwn(q,k))&&(!currentLocal||currentLocal===selectedLocal||currentLocal===latest?.updatedAt)){
    if(target.day){if(latest)c.records[target.day]={...latest,syncSourceUpdatedAt:latest.updatedAt};else delete c.records[target.day];}
@@ -212,7 +212,7 @@ function renderSyncStatusV3(){
  else if(scope?.cached)message="แสดงข้อมูลที่ยืนยันครั้งล่าสุด กำลังอัปเดต";
  else message="กำลังโหลดข้อมูลการตั้งค่าจริง";
  if(scope?.verified&&!scope.cached&&!scope.updating&&Number.isFinite(scope.verifiedAt))message+=" · ตรวจล่าสุด "+new Intl.DateTimeFormat("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(scope.verifiedAt))+" น.";
- bar.textContent=message;renderConflictRecoveryV3();
+ bar.textContent=message;renderConflictRecoveryV3();refreshDailyConfirmV4();
 }
 function invalidateScopeCacheV3(id){if(!id)return;try{const all=JSON.parse(localStorage.getItem(REMOTE_CACHE_KEY_V3)||"{}");delete all[id];localStorage.setItem(REMOTE_CACHE_KEY_V3,JSON.stringify(all));}catch(e){} _scopeMutationEpochV3.set(id,(_scopeMutationEpochV3.get(id)||0)+1);}
 function scheduleQueueV3(delay=400){if(_syncTimer)clearTimeout(_syncTimer);_syncTimer=setTimeout(flushSyncQueue,delay);}
@@ -258,6 +258,20 @@ function enqueueDaySync(campaignId, iso, rec) {
   enqueue(`day:${campaignId}:${iso}`, "upsertDay",
     { campaignId, reportDate: iso, units: UNITS, record: {confirmedEmpty:rec.confirmedEmpty,svc:rec.svc,acc:rec.acc,updatedAt:rec.updatedAt} });
 }
+function dailyQueueDataV4(id,iso,rec){return {campaignId:id,reportDate:iso,units:UNITS,record:JSON.parse(JSON.stringify({confirmedEmpty:rec.confirmedEmpty,svc:rec.svc,acc:rec.acc,updatedAt:rec.updatedAt}))};}
+function submitDailyDraftV4(id,iso,rec){
+ if(id!==activeCampaignIdV3()||getDayList(getActiveCampaign())[getActiveCampaign().selectedDay]?.iso!==iso)return false;
+ const key='day:'+id+':'+iso,meta=beginDailyDraftV4(id,iso,rec);if(!touchDailyDraftV4(rec))return false;
+ if(!isApiEnabled()){rec.syncSourceUpdatedAt=rec.updatedAt;delete rec._dailyDraftV4;persistDailyDraftV4();refreshDailyConfirmV4();renderDayPills('entryDayPills',getActiveCampaign(),getDayList(getActiveCampaign()));return true;}
+ const q=readQueue();if(q[key]||heldForKeyV3(key,q).length)return false;
+ const current=expectedRevision(key,'upsertDay',{campaignId:id}),revision=meta.baseRevision;
+ const job={action:'upsertDay',data:dailyQueueDataV4(id,iso,rec),stamp:recoveryStampV3(q),expectedRevision:revision,origin:'explicit-edit-v3',dailyConfirmV4:true,draftToken:meta.token};
+ if(typeof revision!=='string'||typeof current!=='string'||revision!==current)job.held='revision_unknown';
+ q[key]=job;if(!writeQueue(q)){_syncErrorsV3.set(key,'local_storage_failed');renderSyncStatusV3();return false;}
+ rec._dailyDraftV4={...meta,dirty:false,submittedStamp:job.stamp};persistDailyDraftV4();_syncErrorsV3.delete(key);renderSyncStatusV3();
+ if(job.held){pullRemoteState(id);return true;}scheduleQueueV3(0);return true;
+}
+function archiveUnsubmittedDailyAfterConflictV4(q,key,item){if(item.action!=='upsertDay')return;const d=item.data,r=store.campaigns[d.campaignId]?.records[d.reportDate],m=r?._dailyDraftV4;if(!m?.dirty||m.baseStamp!==item.stamp)return;const newer={action:'upsertDay',data:dailyQueueDataV4(d.campaignId,d.reportDate,r),stamp:recoveryStampV3(q),expectedRevision:null,origin:'explicit-edit-v3',held:'revision_unknown',dailyConfirmV4:true,draftToken:m.token};recoveryArchiveV3(q,key,newer);}
 
 function campaignMeta(campaignId) {
   const cut = campaignId.lastIndexOf("_");
@@ -306,7 +320,8 @@ function enqueueLogoSync(fileName) {
 
 function markSyncedV2(key,item,revision){
  const d=item.data,c=store.campaigns[d.campaignId];
- if(item.action==="upsertDay"&&c?.records[d.reportDate]?.updatedAt===d.record.updatedAt){Object.assign(c.records[d.reportDate],{revision,syncSourceUpdatedAt:d.record.updatedAt});saveStore();}
+ if(item.action==="upsertDay"&&c){const r=c.records[d.reportDate],m=r?._dailyDraftV4;if(r?.updatedAt===d.record.updatedAt){Object.assign(r,{revision,syncSourceUpdatedAt:d.record.updatedAt});if(!m?.dirty||m.submittedStamp===item.stamp)delete r._dailyDraftV4;saveStore();}else if(m?.dirty&&m.baseStamp===item.stamp){m.baseRevision=revision;m.baseStamp=null;r.revision=revision;saveStore();}}
+ if(item.action==='upsertDay'&&item.dailyConfirmV4===true&&(d.record.confirmedEmpty===true||dailyNumericPresentV4(d.record))&&c?.records[d.reportDate]?.updatedAt===d.record.updatedAt&&!dailyDraftDirtyV4(c.records[d.reportDate])&&d.campaignId===activeCampaignIdV3()&&currentPage==='entry'&&getDayList(getActiveCampaign())[getActiveCampaign().selectedDay]?.iso===d.reportDate&&typeof showDailySaveSuccessV4==='function')showDailySaveSuccessV4({campaignId:d.campaignId,reportDate:d.reportDate,requestId:item.stamp});
  if(item.action==="upsertDay"&&c&&d.campaignId===activeCampaignIdV3()&&currentPage==="entry")renderDayPills("entryDayPills",c,getDayList(c));
  if(item.action==="saveConfig"&&c?.configUpdatedAt===d.updatedAt){c.configRevision=revision;c.configSyncSource=d.updatedAt;saveStore();}
  if(item.action==="saveBrand"&&brand.updatedAt===d.updatedAt){brand.revision=revision;brand.syncSourceUpdatedAt=d.updatedAt;try{localStorage.setItem(BRAND_KEY,JSON.stringify(brand))}catch(e){}}
@@ -330,7 +345,7 @@ async function flushSyncQueue(){
    if(!writeQueue(cur)){_syncErrorsV3.set(key,"local_storage_failed");break;}_syncErrorsV3.delete(key);renderSyncStatusV3();
   }catch(e){
    const permanent=["conflict","REVISION_CONFLICT","REQUEST_PAYLOAD_CONFLICT","UNCOMMITTED_IDENTITY_HELD","reset_requires_review","invalid_request","CONFIG_RANGE_EXCLUDES_REPORT","CONFIG_PENDING_REPORT_HELD","REPORT_SCOPE_HELD"].includes(e.message);
-   const cur=readQueue();if(permanent&&cur[key]?.stamp===item.stamp){cur[key].held=e.message;writeQueue(cur);showToast("เก็บร่างไว้เพื่อตรวจสอบก่อนบันทึก ข้อมูลจริงไม่ถูกเขียนทับ");renderSyncStatusV3();if(item.data.campaignId)pullRemoteState(item.data.campaignId);continue;}
+   const cur=readQueue();if(permanent&&cur[key]?.stamp===item.stamp){cur[key].held=e.message;archiveUnsubmittedDailyAfterConflictV4(cur,key,item);writeQueue(cur);showToast("เก็บร่างไว้เพื่อตรวจสอบก่อนบันทึก ข้อมูลจริงไม่ถูกเขียนทับ");renderSyncStatusV3();if(item.data.campaignId)pullRemoteState(item.data.campaignId);continue;}
    _syncErrorsV3.set(key,e.message||"network_error");renderSyncStatusV3();break;
   }
  }}finally{_syncInFlight=false;renderRemoteHoldV2();if(currentPage==="dashboard"||currentPage==="export")refreshWhenIdle();}
@@ -355,7 +370,7 @@ function mergeRemoteCampaign(id, remote) {
   const q = readQueue();
   const cfg = remote.config;
   c.committedConfig=cfg?{...configFieldsV3(cfg),revision:cfg.revision,updatedAt:cfg.updatedAt}:null;c.committedRecords=JSON.parse(JSON.stringify(remote.records||{}));
-  for(const [iso,local] of Object.entries(c.records)){if(Object.prototype.hasOwnProperty.call(remote.records,iso)||q["day:"+id+":"+iso])continue;if(local?.updatedAt&&local.updatedAt!==local.syncSourceUpdatedAt)continue;delete c.records[iso];}
+  for(const [iso,local] of Object.entries(c.records)){if(Object.prototype.hasOwnProperty.call(remote.records,iso)||q["day:"+id+":"+iso])continue;if(dailyDraftDirtyV4(local))continue;delete c.records[iso];}
   if(!cfg&&!q["config:"+id]&&isGeneratedMockConfigV3(c,id)){const empty=createEmptyCampaign(meta.festival,meta.yearBE);c.startDate=empty.startDate;c.endDate=empty.endDate;c.base=empty.base;c.selectedDay=0;}
   if (cfg && cfg.updatedAt && !q[`config:${id}`] && (!c.configUpdatedAt||c.configUpdatedAt===c.configSyncSource||c.configUpdatedAt===cfg.updatedAt)) {
     c.startDate = cfg.startDate;
@@ -372,7 +387,7 @@ function mergeRemoteCampaign(id, remote) {
   Object.entries(remote.records).forEach(([iso, r]) => {
     const local = c.records[iso];
     if (q[`day:${id}:${iso}`]) return;
-    if(local&&local.updatedAt&&local.updatedAt!==local.syncSourceUpdatedAt&&local.updatedAt!==r.updatedAt)return;
+    if(local&&dailyDraftDirtyV4(local))return;
     c.records[iso] = {...r,syncSourceUpdatedAt:r.updatedAt};
   });
 }

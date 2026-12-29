@@ -128,7 +128,7 @@ async function exportExcel(scope) {
 
     const fname = getBaseFileName(days[c.selectedDay]) + ".xlsx";
     const buffer = await wb.xlsx.writeBuffer();
-    if(scope.campaignId!==activeCampaignIdV3()||!reportReadyV3()||scope.signature!==reportSignatureV3())return;
+    if(scope.campaignId!==activeCampaignIdV3()||!reportReadyV3()||scope.signature!==reportSignatureV3()||scope.isCurrent?.()===false)return;
     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

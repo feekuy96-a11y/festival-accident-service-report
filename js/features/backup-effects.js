@@ -1,14 +1,15 @@
 // Export Busy Lock helper (prevents accidental double-taps on mobile)
-async function runWithExportLock(btnId, fn) {
+async function runWithExportLock(btnId, fn, options={}) {
   const btn=document.getElementById(btnId);
   if(!btn||btn.dataset.busy==="1")return;
   const hold=campaignScopeV2();
   if(!reportReadyV3()&&!hold.cached){renderRemoteHoldV2();return;}
   const campaignId=activeCampaignIdV3(),report=committedCampaignV3(),day=report&&getDayList(report)[report.selectedDay]?.iso,signature=reportSignatureV3();
   if(!day||!signature){renderRemoteHoldV2();return;}
+  const guard=()=>currentPage==="export"&&(!options.isCurrent||options.isCurrent());
   const stillSame=()=>{
     const current=committedCampaignV3();
-    return activeCampaignIdV3()===campaignId&&!!current&&getDayList(current)[current.selectedDay]?.iso===day&&reportReadyV3()&&reportSignatureV3()===signature;
+    return guard()&&activeCampaignIdV3()===campaignId&&!!current&&getDayList(current)[current.selectedDay]?.iso===day&&reportReadyV3()&&reportSignatureV3()===signature;
   };
   const fresh=async()=>{
     if(!isApiEnabled())return true;
@@ -16,7 +17,7 @@ async function runWithExportLock(btnId, fn) {
     try{return await ensureFreshCampaignV4(campaignId)===true;}catch(e){return false;}
   };
   const requireFresh=async()=>{
-    if(activeCampaignIdV3()!==campaignId){showToast("รอบหรือวันรายงานเปลี่ยน กรุณาเลือกส่งออกอีกครั้ง");return false;}
+    if(!guard()||activeCampaignIdV3()!==campaignId){showToast("รอบหรือวันรายงานเปลี่ยน กรุณาเลือกส่งออกอีกครั้ง");return false;}
     if(!await fresh()){showToast("ยังยืนยันข้อมูลล่าสุดไม่ได้ กรุณาลองใหม่");return false;}
     if(!stillSame()){showToast("ข้อมูลหรือวันรายงานเปลี่ยน กรุณาเลือกส่งออกอีกครั้ง");return false;}
     return true;
@@ -27,15 +28,57 @@ async function runWithExportLock(btnId, fn) {
   try{
     if(!await requireFresh())return;
     await preloadAssetsAndFont();
-    if(btnId==="btnExportExcel")await ensureFeatureLibraryV3("excel");else if(btnId==="btnExportPdf")await ensureFeatureLibraryV3("pdf");
+    if(options.format==="xlsx"&&!options.preview)await ensureFeatureLibraryV3("excel");else if(options.format==="pdf"&&!options.preview)await ensureFeatureLibraryV3("pdf");
     if(!stillSame()){showToast("ข้อมูลหรือวันรายงานเปลี่ยน กรุณาเลือกส่งออกอีกครั้ง");return;}
     if(!await requireFresh())return;
-    await fn({campaignId,day,signature});
+    await fn({campaignId,day,signature,isCurrent:stillSame});
   }catch(e){showToast("ยังโหลดเครื่องมือรายงานไม่ได้ กรุณาลองใหม่");}
   finally{
     btn.innerHTML=origHtml;btn.disabled=false;btn.dataset.busy="0";
     if(typeof renderRemoteHoldV2==="function")renderRemoteHoldV2();
   }
+}
+
+let exportPreviewV5=null,exportPreviewContextV5=null,exportPreviewSerialV5=0;
+const exportFormatsV5=Object.freeze({pdf:"PDF",jpg:"JPG",xlsx:"Excel"});
+function currentExportFormatV5(){const f=document.getElementById("exportFormatV5")?.value;return Object.hasOwn(exportFormatsV5,f)?f:null;}
+function exportContextV5(){
+ const c=committedCampaignV3(),days=c?getDayList(c):[],day=days[c?.selectedDay]?.iso??null,format=currentExportFormatV5(),signature=reportSignatureV3();
+ return {campaignId:activeCampaignIdV3(),days,day,format,signature,ready:!!day&&!!format&&reportReadyV3()};
+}
+function refreshExportPreviewV5(){
+ if(currentPage!=="export")return;
+ const x=exportContextV5(),key=JSON.stringify([x.campaignId,x.day,x.format,x.signature,x.ready]),sel=document.getElementById("exportDayV5");
+ if(key!==exportPreviewContextV5){exportPreviewContextV5=key;exportPreviewV5=null;exportPreviewSerialV5++;}
+ const optionsKey=JSON.stringify(x.days.map(d=>[d.iso,d.full]));
+ if(sel.dataset.daysKey!==optionsKey){sel.replaceChildren(...x.days.map(d=>new Option(d.full,d.iso)));sel.dataset.daysKey=optionsKey;}
+ sel.disabled=!x.days.length;sel.value=x.day??"";
+ const info=x.days.find(d=>d.iso===x.day);document.getElementById("exportFilenamePreview").textContent=info&&x.format?getBaseFileName(info)+"."+x.format:"—";
+ const preview=document.getElementById("btnPreviewReportV5"),download=document.getElementById("btnDownloadReportV5"),panel=document.getElementById("exportPreviewPanelV5");
+ const matching=!!exportPreviewV5&&exportPreviewV5.context===key&&exportPreviewV5.serial===exportPreviewSerialV5&&x.ready;
+ panel.classList.toggle("hidden",!matching);
+ if(preview.dataset.busy!=="1")preview.disabled=!x.ready||download.dataset.busy==="1";
+ if(download.dataset.busy!=="1")download.disabled=!matching||preview.dataset.busy==="1";
+ if(matching)document.getElementById("exportPreviewLabelV5").textContent=x.format==="xlsx"?"Excel • ตัวอย่างวันที่เลือก ("+(x.days.findIndex(d=>d.iso===x.day)+1)+" แผ่นงาน)":exportFormatsV5[x.format]+" • "+info.full;
+}
+function selectExportDayV5(iso){
+ const x=exportContextV5(),c=getActiveCampaign(),index=getDayList(c).findIndex(d=>d.iso===iso);
+ if(!x.days.some(d=>d.iso===iso)||index<0){showToast("ไม่พบวันที่เลือกในรอบปัจจุบัน");refreshExportPreviewV5();return;}
+ c.selectedDateV3=iso;c.selectedDay=index;saveStore();syncAllUI();
+}
+function cancelExportPreviewV5(){exportPreviewV5=null;exportPreviewSerialV5++;refreshExportPreviewV5();}
+async function openExportPreviewV5(){
+ refreshExportPreviewV5();const x=exportContextV5();if(!x.ready)return;
+ exportPreviewV5=null;const serial=++exportPreviewSerialV5,key=exportPreviewContextV5;
+ const valid=()=>serial===exportPreviewSerialV5&&key===exportPreviewContextV5&&currentExportFormatV5()===x.format;
+ refreshExportPreviewV5();
+ await runWithExportLock("btnPreviewReportV5",()=>{if(!valid()||!renderReportCanvas())return;exportPreviewV5={serial,context:key};refreshExportPreviewV5();},{format:x.format,preview:true,isCurrent:valid});
+}
+async function downloadExportPreviewV5(){
+ refreshExportPreviewV5();const x=exportContextV5(),receipt=exportPreviewV5;if(!receipt||!x.ready)return;
+ const valid=()=>exportPreviewV5===receipt&&receipt.serial===exportPreviewSerialV5&&receipt.context===exportPreviewContextV5&&currentExportFormatV5()===x.format;
+ const fn={pdf:exportPdf,jpg:exportJpg,xlsx:exportExcel}[x.format];if(!fn)return;
+ await runWithExportLock("btnDownloadReportV5",fn,{format:x.format,isCurrent:valid});
 }
 
 // JSON Backup & Restore
@@ -117,3 +160,48 @@ document.addEventListener("pointerdown", (e) => {
   target.appendChild(dot);
   setTimeout(() => dot.remove(), 600);
 }, { passive: true });
+
+// Daily save success: only called by the confirmed matching receipt hook.
+const _dailySuccessSeenV4=new Set();
+let _dailySuccessHideV4=null,_dailySuccessShowV4=null;
+function dailySuccessSelectedDayV4(campaignId,reportDate){
+ if(typeof campaignId!=="string"||campaignId!==activeCampaignIdV3()||typeof reportDate!=="string")return null;
+ const c=store.campaigns?.[campaignId];if(!c)return null;
+ const days=getDayList(c),selected=typeof c.selectedDateV3==="string"?days.find(d=>d.iso===c.selectedDateV3):days[c.selectedDay];
+ return selected?.iso===reportDate?selected:null;
+}
+function dailySuccessHostV4(){
+ let host=document.getElementById("dailySaveSuccessV4");
+ if(!host){
+  host=document.createElement("div");host.id="dailySaveSuccessV4";host.className="daily-save-success-v4";host.hidden=true;host.setAttribute("aria-hidden","true");
+  const mark=document.createElement("span");mark.className="daily-save-success-v4__mark";
+  const check=document.createElement("span");check.className="daily-save-success-v4__check";mark.appendChild(check);
+  for(const part of ["a","b"]){const spark=document.createElement("span");spark.className="daily-save-success-v4__spark daily-save-success-v4__spark--"+part;mark.appendChild(spark);}
+  const copy=document.createElement("div");copy.className="daily-save-success-v4__copy";
+  const title=document.createElement("strong");title.textContent="บันทึกสำเร็จ";
+  const detail=document.createElement("span");detail.className="daily-save-success-v4__detail";copy.append(title,detail);
+  host.append(mark,copy);document.body.appendChild(host);
+ }
+ let live=document.getElementById("dailySaveSuccessLiveV4");
+ if(!live){live=document.createElement("div");live.id="dailySaveSuccessLiveV4";live.className="daily-save-success-v4-live";live.setAttribute("role","status");live.setAttribute("aria-live","polite");live.setAttribute("aria-atomic","true");document.body.appendChild(live);}
+ return {host,live,detail:host.querySelector(".daily-save-success-v4__detail")};
+}
+function showDailySaveSuccessV4({campaignId,reportDate,requestId}={}){
+ const day=dailySuccessSelectedDayV4(campaignId,reportDate);
+ if(!day||typeof requestId!=="string"||!/^[A-Za-z0-9_.-]{1,80}$/.test(requestId))return false;
+ const key=JSON.stringify([campaignId,reportDate,requestId]);if(_dailySuccessSeenV4.has(key))return false;
+ _dailySuccessSeenV4.add(key);if(_dailySuccessSeenV4.size>128)_dailySuccessSeenV4.delete(_dailySuccessSeenV4.values().next().value);
+ clearTimeout(_dailySuccessHideV4);clearTimeout(_dailySuccessShowV4);
+ const {host,live,detail}=dailySuccessHostV4();host.classList.remove("is-visible");host.hidden=true;live.textContent="";
+ const selectedFestival=document.body.dataset.festival;
+ host.dataset.festival=selectedFestival==="newyear"||selectedFestival==="songkran"?selectedFestival:"neutral";
+ const label=typeof day.short==="string"&&day.short.trim()?day.short:"";
+ const message=label?"ข้อมูลวันที่ "+label+" ได้รับการยืนยันแล้ว":"ข้อมูลรายวันได้รับการยืนยันแล้ว";
+ detail.textContent=message;
+ _dailySuccessShowV4=setTimeout(()=>{
+  if(!dailySuccessSelectedDayV4(campaignId,reportDate))return;
+  host.hidden=false;host.classList.add("is-visible");live.textContent="บันทึกสำเร็จ "+message;
+  _dailySuccessHideV4=setTimeout(()=>{host.classList.remove("is-visible");host.hidden=true;},1800);
+ },0);
+ return true;
+}
