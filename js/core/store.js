@@ -162,7 +162,7 @@ function metricStatV3(c,days,field,unit=null){
  for(const value of vals){total++;if(knownMetricV3(value)){known++;sum+=Number(value);}else if(r?.confirmedEmpty===true){known++;}}
  }return {sum,known,total,complete:total>0&&known===total};
 }
-function metricTextV3(st){return st.complete?st.sum.toLocaleString("en-US"):st.sum>0?"≥"+st.sum.toLocaleString("en-US"):"—";}
+function metricTextV3(st){return st.complete?st.sum.toLocaleString("en-US"):st.sum>0?st.sum.toLocaleString("en-US"):"—";}
 function completeReportRecordV3(r){if(!r)return false;const all=[...['centerUser','restCount','restUser','allCount','allUser','toiletUser','truckHelp'].map(k=>r.svc?.[k]),...UNITS.flatMap((_,i)=>['event','dead','hurt'].map(k=>r.acc?.[i]?.[k]))];if(r.confirmedEmpty===true)return all.every(v=>!knownMetricV3(v)||Number(v)===0);return all.every(v=>knownMetricV3(v));}
 function reportDayKnownV3(c,day){return !!day&&completeReportRecordV3(c.records[day.iso]);}
 // Per-date local draft; no network mutation until the explicit confirmation.
