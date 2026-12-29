@@ -40,17 +40,17 @@ async function runWithExportLock(btnId, fn, options={}) {
   }
 }
 
-let exportPreviewV5=null,exportPreviewContextV5=null,exportPreviewSerialV5=0;
+let exportPreviewV5=null,exportPreviewContextV5=null,exportPreviewSerialV5=0,autoPreviewAttemptV11=null;
 const exportFormatsV5=Object.freeze({pdf:"PDF",jpg:"JPG",xlsx:"Excel"});
 function currentExportFormatV5(){const f=document.getElementById("exportFormatV5")?.value;return Object.hasOwn(exportFormatsV5,f)?f:null;}
 function exportContextV5(){
  const c=committedCampaignV3(),days=c?getDayList(c):[],day=days[c?.selectedDay]?.iso??null,format=currentExportFormatV5(),signature=reportSignatureV3();
- return {campaignId:activeCampaignIdV3(),days,day,format,signature,previewReady:!!day&&!!format&&!!signature&&!campaignScopeV2().blocked,ready:!!day&&!!format&&reportReadyV3()};
+ return {campaignId:activeCampaignIdV3(),days,day,format,signature,previewReady:!!day&&!!format&&!!signature&&!!reportAgencyV11()&&!campaignScopeV2().blocked,ready:!!day&&!!format&&reportReadyV3()};
 }
 function refreshExportPreviewV5(){
  if(currentPage!=="export")return;
  const x=exportContextV5(),key=JSON.stringify([x.campaignId,x.day,x.format,x.signature,x.previewReady,x.ready]),sel=document.getElementById("exportDayV5");
- if(key!==exportPreviewContextV5){exportPreviewContextV5=key;exportPreviewV5=null;exportPreviewSerialV5++;}
+ if(key!==exportPreviewContextV5){exportPreviewContextV5=key;exportPreviewV5=null;exportPreviewSerialV5++;autoPreviewAttemptV11=null;}
  const optionsKey=JSON.stringify(x.days.map(d=>[d.iso,d.full]));
  if(sel.dataset.daysKey!==optionsKey){sel.replaceChildren(...x.days.map(d=>new Option(d.full,d.iso)));sel.dataset.daysKey=optionsKey;}
  sel.disabled=!x.days.length;sel.value=x.day??"";
@@ -60,6 +60,9 @@ function refreshExportPreviewV5(){
  panel.classList.toggle("hidden",!matching);
  if(preview.dataset.busy!=="1")preview.disabled=!x.previewReady||download.dataset.busy==="1";
  if(download.dataset.busy!=="1")download.disabled=!matching||!x.ready||preview.dataset.busy==="1";
+ if(x.ready&&!matching&&preview.dataset.busy!=="1"&&download.dataset.busy!=="1"&&autoPreviewAttemptV11!==key){
+  autoPreviewAttemptV11=key;const scheduledSerial=exportPreviewSerialV5;setTimeout(()=>{if(scheduledSerial!==exportPreviewSerialV5)return;if(currentPage==="export"&&exportPreviewContextV5===key&&!exportPreviewV5&&preview.dataset.busy!=="1"&&download.dataset.busy!=="1"&&exportContextV5().ready)void openExportPreviewV5();else if(autoPreviewAttemptV11===key&&currentPage!=="export")autoPreviewAttemptV11=null;},0);
+ }
  if(matching)document.getElementById("exportPreviewLabelV5").textContent=!x.ready?"ตัวอย่างข้อมูลที่บันทึกแล้ว • ยังส่งออกไม่ได้":x.format==="xlsx"?"Excel • ตัวอย่างวันที่เลือก ("+(x.days.findIndex(d=>d.iso===x.day)+1)+" แผ่นงาน)":exportFormatsV5[x.format]+" • "+info.full;
 }
 function selectExportDayV5(iso){
@@ -67,9 +70,9 @@ function selectExportDayV5(iso){
  if(!x.days.some(d=>d.iso===iso)||index<0){showToast("ไม่พบวันที่เลือกในรอบปัจจุบัน");refreshExportPreviewV5();return;}
  c.selectedDateV3=iso;c.selectedDay=index;saveStore();syncAllUI();
 }
-function cancelExportPreviewV5(){exportPreviewV5=null;exportPreviewSerialV5++;refreshExportPreviewV5();}
+function cancelExportPreviewV5(){autoPreviewAttemptV11=exportPreviewContextV5;exportPreviewV5=null;exportPreviewSerialV5++;refreshExportPreviewV5();}
 async function openExportPreviewV5(){
- refreshExportPreviewV5();const x=exportContextV5();if(!x.previewReady)return;
+ refreshExportPreviewV5();const x=exportContextV5();if(!x.previewReady||document.getElementById("btnPreviewReportV5").dataset.busy==="1")return;autoPreviewAttemptV11=exportPreviewContextV5;
  exportPreviewV5=null;const serial=++exportPreviewSerialV5,key=exportPreviewContextV5;
  const valid=()=>serial===exportPreviewSerialV5&&key===exportPreviewContextV5&&currentExportFormatV5()===x.format;
  refreshExportPreviewV5();

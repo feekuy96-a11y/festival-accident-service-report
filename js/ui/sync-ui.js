@@ -53,15 +53,20 @@ function renderFestivalPalettePicker() {
   const mode = isSk ? "songkran" : "newyear";
   const list = FESTIVAL_PALETTES[mode];
   const activeObj = getActiveFestivalPaletteObj();
-  document.body.setAttribute("data-fest-palette", activeObj.id);
+  const autoFest = brand.autoFestivalTheme !== false;
+  if (autoFest) document.body.setAttribute("data-fest-palette", activeObj.id);
+  else document.body.removeAttribute("data-fest-palette");
   const box = document.getElementById("festivalPaletteBox");
   const lbl = document.getElementById("festivalPaletteLabel");
   const grid = document.getElementById("festivalPaletteGrid");
-  if (box) box.classList.toggle("hidden", brand.autoFestivalTheme === false);
+  const manual = document.getElementById("manualPaletteBox");
+  if (box) box.hidden = !autoFest;
+  if (manual) manual.hidden = autoFest;
   if (lbl) lbl.textContent = isSk ? "ชุดสีประจำเทศกาลสงกรานต์ (เลือกได้ 3 ชุด)" : "ชุดสีประจำเทศกาลปีใหม่ (เลือกได้ 3 ชุด)";
+  if (!autoFest) return;
   if (grid) {
     grid.innerHTML = list.map(p => `
-      <button type="button" data-fest-pal="${p.id}" class="theme-swatch ${p.id === activeObj.id ? "active" : ""} flex items-center gap-2.5 p-2 rounded-xl bg-white/85 border-2 border-obsidian-900/10 text-left">
+      <button type="button" data-fest-pal="${p.id}" aria-pressed="${p.id === activeObj.id}" class="theme-swatch ${p.id === activeObj.id ? "active" : ""} flex items-center gap-2.5 p-2 rounded-xl bg-white/85 border-2 border-obsidian-900/10 text-left">
         <span class="w-7 h-7 rounded-lg shrink-0 shadow-sm" style="background:linear-gradient(135deg, ${p.c1} 0%, ${p.c2} 100%);"></span>
         <span class="min-w-0">
           <span class="block text-[11.5px] font-bold text-obsidian-900 truncate leading-tight">${p.label}</span>
@@ -71,9 +76,9 @@ function renderFestivalPalettePicker() {
     `).join("");
     grid.querySelectorAll("[data-fest-pal]").forEach(btn => {
       btn.addEventListener("click", () => {
+        if (brand.autoFestivalTheme === false) return;
         if (isSk) brand.skPalette = btn.dataset.festPal;
         else brand.nyPalette = btn.dataset.festPal;
-        brand.autoFestivalTheme = true;
         saveBrand(); applyBrandUI();
         if (currentPage === "dashboard") renderDashboard();
         showToast(`ใช้ชุดสี ${btn.querySelector(".font-bold").textContent} แล้ว`);

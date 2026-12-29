@@ -26,11 +26,14 @@ function saveBrand() {
   enqueueBrandSync();
 }
 function applyBrandUI() {
-  document.body.setAttribute("data-theme", brand.theme || "minimal");
   const autoFest = brand.autoFestivalTheme !== false;
+  if (autoFest) document.body.removeAttribute("data-theme");
+  else document.body.setAttribute("data-theme", brand.theme || "minimal");
   document.body.classList.toggle("auto-festival-theme", autoFest);
   const tAuto = document.getElementById("toggleAutoFestivalTheme");
   if (tAuto) tAuto.checked = autoFest;
+  const switchState = document.getElementById("festivalThemeSwitchState");
+  if (switchState) switchState.textContent = autoFest ? "เปิด" : "ปิด";
   document.getElementById("sideSystemLabel").textContent = brand.systemTitle || "ระบบรายงานช่วงเทศกาล";
   document.getElementById("sideAgencyLabel").textContent = brand.agencyName || "แขวงทางหลวงปัตตานี";
   const tInp = document.getElementById("setSystemTitle");
@@ -51,6 +54,8 @@ function applyBrandUI() {
   });
   renderFestivalPalettePicker();
   document.querySelectorAll("[data-theme-choice]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.themeChoice === (brand.theme || "minimal"));
+    const chosen = btn.dataset.themeChoice === (brand.theme || "minimal");
+    btn.classList.toggle("active", chosen);
+    btn.setAttribute("aria-pressed", String(chosen));
   });
 }

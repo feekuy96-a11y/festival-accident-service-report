@@ -1,8 +1,16 @@
 // =========================================================================
 // PIXEL-EXACT CANVAS REPORT RENDERER (TH SarabunPSK — 1806x2630)
 // =========================================================================
+function reportAgencyFooterV11(name){return name==="แขวงทางหลวงปัตตานี"?name+" สำนักงานทางหลวงที่ 18":name;}
+function reportBannerV11(name){
+ const source=loadedAssets.banner;if(!source||name==="แขวงทางหลวงปัตตานี")return source;
+ const banner=document.createElement("canvas");banner.width=source.naturalWidth||source.width;banner.height=source.naturalHeight||source.height;
+ const ctx=banner.getContext("2d"),sx=banner.width/1200,sy=banner.height/213;ctx.drawImage(source,0,0);
+ ctx.fillStyle="#000000";ctx.fillRect(78*sx,172*sy,680*sx,37*sy);ctx.fillStyle="#FFFFFF";ctx.textBaseline="middle";ctx.textAlign="left";
+ ctx.font=(26*sy)+"px TH SarabunPSK";ctx.fillText(name,82*sx,191*sy,670*sx);return banner;
+}
 function renderReportCanvas() {
-  const c=committedCampaignV3();
+  const c=committedCampaignV3(),agency=reportAgencyV11()?.name;if(!c||!agency)return null;
   const days = getDayList(c);if(!days[c.selectedDay])return null;
   const firstDay = days[0];
   const lastDay = days[days.length - 1];
@@ -57,13 +65,14 @@ function renderReportCanvas() {
   }
 
   let y = 0;
-  if (loadedAssets.banner) ctx.drawImage(loadedAssets.banner, 0, y, W, hBanner);
-  else drawCell(0, y, W, hBanner, "กรมทางหลวง — แขวงทางหลวงปัตตานี สำนักงานทางหลวงที่ 18", { fill: COLORS.navy, color: "#FFFFFF", size: 48, bold: true, border: false });
+  const reportBanner=reportBannerV11(agency);
+  if (reportBanner) ctx.drawImage(reportBanner, 0, y, W, hBanner);
+  else drawCell(0, y, W, hBanner, "กรมทางหลวง — "+reportAgencyFooterV11(agency), { fill: COLORS.navy, color: "#FFFFFF", size: 48, bold: true, border: false });
   y += hBanner;
 
   ctx.fillStyle = COLORS.navy; ctx.fillRect(0, y, W, hNavy);
   ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  setFont(68, true); ctx.fillText("แขวงทางหลวงปัตตานี", W / 2, y + 54);
+  setFont(68, true); ctx.fillText(agency, W / 2, y + 54, W-40);
   setFont(62, true); ctx.fillText(`สรุปอุบัติเหตุและการให้บริการช่วง${store.activeFestival} ปี ${store.activeYearBE}`, W / 2, y + 138);
   setFont(56, true); ctx.fillText(`ระหว่างวันที่  ${rangeFull}`, W / 2, y + 216);
   y += hNavy;
@@ -173,7 +182,7 @@ function renderReportCanvas() {
   ctx.fillStyle = COLORS.navy; ctx.fillRect(fLeft.x, y, fLeft.w, hFooter);
   ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   setFont(40, true); ctx.fillText("รายงานโดย", fLeft.x + fLeft.w / 2, y + 40);
-  setFont(40, true); ctx.fillText("แขวงทางหลวงปัตตานี สำนักงานทางหลวงที่ 18", fLeft.x + fLeft.w / 2, y + 102);
+  setFont(40, true); ctx.fillText(reportAgencyFooterV11(agency), fLeft.x + fLeft.w / 2, y + 102, fLeft.w-28);
   setFont(38, true); ctx.fillText(`ข้อมูล ณ วันที่ ${dayInfo.cutoff}`, fLeft.x + fLeft.w / 2, y + 164);
   if (loadedAssets.footer) ctx.drawImage(loadedAssets.footer, fRight.x, y, fRight.w, hFooter);
   return canvas;

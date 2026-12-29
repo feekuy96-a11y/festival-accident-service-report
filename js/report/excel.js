@@ -4,15 +4,17 @@ async function exportExcel(scope) {
   if (typeof ExcelJS === "undefined") { showToast("ไม่สามารถโหลด ExcelJS ได้"); return; }
   showToast("กำลังสร้างไฟล์ Excel รูปแบบต้นฉบับ...");
   try {
-    const c=committedCampaignV3();
+    const c=committedCampaignV3(),agency=reportAgencyV11()?.name;if(!c||!agency)return;
     const days = getDayList(c);
     const rangeFull = `${days[0].full} - ${days[days.length - 1].full}`;
     const rangeShort = `${days[0].short} - ${days[days.length - 1].short}`;
     const N = days.length;
     const wb = new ExcelJS.Workbook();
-    wb.creator = "แขวงทางหลวงปัตตานี สำนักงานทางหลวงที่ 18";
+    wb.creator = reportAgencyFooterV11(agency);
     const stripDataUri = (s) => s.replace(/^data:image\/\w+;base64,/, "");
-    const bannerImgId = wb.addImage({ base64: stripDataUri(ASSET_BANNER), extension: "jpeg" });
+    const reportBanner=reportBannerV11(agency);
+    const bannerData=reportBanner===loadedAssets.banner?ASSET_BANNER:reportBanner.toDataURL("image/jpeg",0.96);
+    const bannerImgId = wb.addImage({ base64: stripDataUri(bannerData), extension: "jpeg" });
     const mascotImgId = wb.addImage({ base64: stripDataUri(ASSET_MASCOT), extension: "jpeg" });
     const footerImgId = wb.addImage({ base64: stripDataUri(ASSET_FOOTER), extension: "jpeg" });
     const thinBorder = { top: { style: "thin", color: { argb: "FF000000" } }, left: { style: "thin", color: { argb: "FF000000" } }, bottom: { style: "thin", color: { argb: "FF000000" } }, right: { style: "thin", color: { argb: "FF000000" } } };
@@ -54,7 +56,7 @@ async function exportExcel(scope) {
       ws.mergeCells("B1:N4");
       ws.addImage(bannerImgId, { tl: { col: 1, row: 0 }, br: { col: 14, row: 4 }, editAs: "oneCell" });
       styleRange(5, 2, 5, 14, { fill: mkFill(COLORS.navy), font: mkFont(36, true, "FFFFFF"), align: { horizontal: "center", vertical: "middle", wrapText: true }, border: false }).value =
-        `แขวงทางหลวงปัตตานี\nสรุปอุบัติเหตุและการให้บริการช่วง${store.activeFestival} ปี ${store.activeYearBE}\nระหว่างวันที่  ${rangeFull}`;
+        `${agency}\nสรุปอุบัติเหตุและการให้บริการช่วง${store.activeFestival} ปี ${store.activeYearBE}\nระหว่างวันที่  ${rangeFull}`;
       styleRange(6, 2, 6, 14, { fill: mkFill(COLORS.blue), font: mkFont(36, true), align: { horizontal: "center", vertical: "middle" }, border: false }).value = `ประจำวันที่ ${dInfo.full}`;
       styleRange(7, 2, 15, 2, { fill: mkFill(COLORS.white) });
       ws.addImage(mascotImgId, { tl: { col: 1, row: 6 }, br: { col: 2, row: 15 }, editAs: "oneCell" });
@@ -120,7 +122,7 @@ async function exportExcel(scope) {
       accSpans.forEach(([c1, c2], pi) => { const cell = styleRange(accTotRow, c1, accTotRow, c2, { fill: mkFill(COLORS.orange), font: mkFont(18, true), align: { horizontal: "center", vertical: "middle" } }); cell.value = { formula: `SUM(${accColsLetters[pi]}${accStartRow}:${accEndLetters[pi]}${accEndRow})`, result: accRes[pi] }; cell.numFmt = "#,##0"; });
 
       styleRange(f1Row, 2, f1Row, 6, { fill: mkFill(COLORS.navy), font: mkFont(24, true, "FFFFFF"), align: { horizontal: "center", vertical: "middle" }, border: false }).value = "รายงานโดย";
-      styleRange(f2Row, 2, f2Row, 6, { fill: mkFill(COLORS.navy), font: mkFont(24, true, "FFFFFF"), align: { horizontal: "center", vertical: "middle" }, border: false }).value = "แขวงทางหลวงปัตตานี สำนักงานทางหลวงที่ 18";
+      styleRange(f2Row, 2, f2Row, 6, { fill: mkFill(COLORS.navy), font: mkFont(24, true, "FFFFFF"), align: { horizontal: "center", vertical: "middle" }, border: false }).value = reportAgencyFooterV11(agency);
       styleRange(f3Row, 2, f3Row, 6, { fill: mkFill(COLORS.navy), font: mkFont(24, true, "FFFFFF"), align: { horizontal: "center", vertical: "middle" }, border: false }).value = `ข้อมูล ณ วันที่ ${dInfo.cutoff}`;
       ws.mergeCells(f1Row, 7, f3Row, 14);
       ws.addImage(footerImgId, { tl: { col: 6, row: f1Row - 1 }, br: { col: 14, row: f3Row }, editAs: "oneCell" });
