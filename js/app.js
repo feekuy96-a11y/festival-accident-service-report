@@ -75,9 +75,9 @@ function initApp() {
   tbody.innerHTML = UNITS.map((u, idx) => `
     <tr data-entry-unit-v6="${idx}" class="hover:bg-white/45 transition-colors">
       <td class="px-5 py-2.5 font-medium text-obsidian-900">${u}</td>
-      <td class="px-2 py-2"><input data-ui="${idx}" data-field="event" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field input-field-compact w-full px-2.5 text-sm text-right font-num" /></td>
-      <td class="px-2 py-2"><input data-ui="${idx}" data-field="dead" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field input-field-compact w-full px-2.5 text-sm text-right font-num" /></td>
-      <td class="px-2 py-2"><input data-ui="${idx}" data-field="hurt" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field input-field-compact w-full px-2.5 text-sm text-right font-num" /></td>
+      <td class="px-2 py-2"><input data-ui="${idx}" data-field="event" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field input-field-compact w-full px-2.5 text-sm text-right font-num" /></td>
+      <td class="px-2 py-2"><input data-ui="${idx}" data-field="dead" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field input-field-compact w-full px-2.5 text-sm text-right font-num" /></td>
+      <td class="px-2 py-2"><input data-ui="${idx}" data-field="hurt" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field input-field-compact w-full px-2.5 text-sm text-right font-num" /></td>
     </tr>
   `).join("");
   mbody.innerHTML = UNITS.map((u, idx) => `
@@ -92,15 +92,15 @@ function initApp() {
       <div class="grid grid-cols-3 gap-2">
         <label class="block">
           <span class="block text-[10.5px] font-semibold text-orange-700/90 text-center mb-1">อุบัติเหตุ</span>
-          <input data-ui="${idx}" data-field="event" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field input-field-compact w-full min-h-[42px] px-2 text-[14px] font-semibold text-center font-num" />
+          <input data-ui="${idx}" data-field="event" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field input-field-compact w-full min-h-[42px] px-2 text-[14px] font-semibold text-center font-num" />
         </label>
         <label class="block">
           <span class="block text-[10.5px] font-semibold text-rose-700/90 text-center mb-1">เสียชีวิต</span>
-          <input data-ui="${idx}" data-field="dead" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field input-field-compact w-full min-h-[42px] px-2 text-[14px] font-semibold text-center font-num" />
+          <input data-ui="${idx}" data-field="dead" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field input-field-compact w-full min-h-[42px] px-2 text-[14px] font-semibold text-center font-num" />
         </label>
         <label class="block">
           <span class="block text-[10.5px] font-semibold text-blue-700/90 text-center mb-1">บาดเจ็บ</span>
-          <input data-ui="${idx}" data-field="hurt" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field input-field-compact w-full min-h-[42px] px-2 text-[14px] font-semibold text-center font-num" />
+          <input data-ui="${idx}" data-field="hurt" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field input-field-compact w-full min-h-[42px] px-2 text-[14px] font-semibold text-center font-num" />
         </label>
       </div>
     </div>

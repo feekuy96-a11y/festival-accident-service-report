@@ -34,8 +34,8 @@ function campaignScopeV2(){
  if(!isApiEnabled())return {blocked:false,message:""};
  const id=campaignKey(store.activeFestival,store.activeYearBE),state=_scopeStatusV2.get(id);
  if(!state?.verified)return {blocked:true,message:"กำลังยืนยันข้อมูลรอบนี้"};
- if(state.held.length||state.unassigned)return {blocked:true,message:"มีข้อมูลรอตรวจสอบ "+state.held.length+" วัน"+(state.unassigned?" / มีรายการที่ยังไม่ระบุวัน":"")+". ไม่ถือว่าเป็นศูนย์; รายงานและส่งออกถูกระงับ"};
- if(navigator.onLine===false)return {blocked:true,cached:true,message:"โหมดออฟไลน์ • เก็บร่างในเครื่อง รอออนไลน์เพื่อยืนยันข้อมูล"};
+ if(state.held.length||state.unassigned)return {blocked:true,message:"ข้อมูลบางส่วนไม่พร้อมใช้งาน"};
+ if(navigator.onLine===false)return {blocked:true,cached:true,message:"ออฟไลน์"};
  if(state.cached)return {blocked:true,cached:true,message:state.offline?"แสดงข้อมูลที่ยืนยันครั้งล่าสุด (ยังเชื่อมต่อไม่ได้)":"แสดงข้อมูลที่ยืนยันครั้งล่าสุด กำลังอัปเดต"};
  if(!state.hasConfig)return {blocked:true,message:"ยังไม่มีการตั้งค่ารอบนี้ กรุณาระบุช่วงวันและข้อมูลพื้นฐานก่อนบันทึก"};
  return {blocked:false,message:""};
@@ -55,7 +55,7 @@ function renderRemoteHoldV2(){
  let alert=document.getElementById("v2-scope-alert-"+name);
  if(!alert){alert=document.createElement("div");alert.id="v2-scope-alert-"+name;alert.className="p-3 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 font-semibold";alert.setAttribute("role","status");page.prepend(alert);}
  const exportHeld=name==="export"&&!reportReady;const blocked=state.blocked||exportHeld;
- alert.textContent=state.blocked?state.message:exportHeld?(!reportAgencyV11()?"รอยืนยันชื่อหน่วยงานที่บันทึกแล้ว":"ยังมีวันที่ไม่ได้ยืนยันการบันทึกหรือร่างรอบันทึก ดูตัวอย่างได้ แต่ยังส่งออกไม่ได้"):"";alert.hidden=!blocked;alert.style.display=blocked?"":"none";
+ alert.textContent=state.blocked?state.message:exportHeld?(!reportAgencyV11()?"รอยืนยันชื่อหน่วยงานที่บันทึกแล้ว":"ยังส่งออกไม่ได้"):"";alert.hidden=!blocked;alert.style.display=blocked?"":"none";
  if(name!=="entry"){for(const el of [...page.children]){if(el===alert||name==="export"&&el.id==="exportControlsV5")continue;
  if(blocked&&!(name==="export"&&el.id==="exportPreviewPanelV5"&&!state.blocked&&committedCampaignV3())&&!(state.cached&&name==="dashboard"&&_scopeStatusV2.get(activeCampaignIdV3())?.hasConfig&&committedCampaignV3())){if(!_scopeHiddenV2.has(el))_scopeHiddenV2.set(el,el.style.display);el.style.display="none";}
  else if(_scopeHiddenV2.has(el)){el.style.display=_scopeHiddenV2.get(el);_scopeHiddenV2.delete(el);}}}

@@ -38,7 +38,7 @@ function validateAccidentRows(rec) {
     const totalEl = document.querySelector(`[data-unit-total="${idx}"]`);
     const dotEl = document.querySelector(`[data-unit-dot="${idx}"]`);
     if (totalEl) {
-      totalEl.textContent = `${knownMetricV3(row.event)||rec.confirmedEmpty===true?ev:'\u2014'} ครั้ง`;
+      totalEl.textContent = `${ev} ครั้ง`;
       totalEl.className = ev > 0
         ? "text-[10.5px] font-semibold font-num px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200/80 shrink-0"
         : "text-[10.5px] font-semibold font-num px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200/80 shrink-0";
