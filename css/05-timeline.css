@@ -159,3 +159,18 @@
 #historyScopeV20[hidden]+#historyContentV20{margin-top:0!important;}
 /* The history route shares the dashboard's first-card alignment. */
 #page-history{margin-top:0!important;}
+
+/* History has an archive-focused layout: one summary surface, not duplicate dashboard tiles. */
+.history-archive-heading-v21{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:12px;}
+.history-confirm-pill-v21{flex-shrink:0;white-space:nowrap;font-size:12px;padding:8px 12px;border-radius:999px;color:var(--accent-ink,#172033);background:color-mix(in srgb,var(--accent-1,#e9d5ff) 14%,white);border:1px solid color-mix(in srgb,var(--accent-2,#a78bfa) 45%,white);}
+.history-archive-metrics-v21{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid rgba(15,23,42,.09);padding:11px 0;gap:0;}
+.history-archive-metrics-v21>div{min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 4px;}
+.history-archive-metrics-v21>div+div{border-inline-start:1px solid rgba(15,23,42,.09);}
+.history-archive-metrics-v21 span{font-size:10px;font-weight:600;color:#64748b;white-space:nowrap;}
+.history-archive-metrics-v21 strong{font-size:clamp(16px,4.6vw,25px);line-height:1.1;color:#172033;max-width:100%;overflow-wrap:anywhere;}
+.history-archive-metrics-v21 small{font-size:10px;color:#64748b;}
+.history-archive-metrics-v21>div:nth-child(1) strong{color:#b45309;}
+.history-archive-metrics-v21>div:nth-child(2) strong{color:#be123c;}
+.history-archive-metrics-v21>div:nth-child(3) strong{color:#1d4ed8;}
+.history-archive-metrics-v21>div:nth-child(4) strong{color:#047857;}
+@media(max-width:360px){.history-archive-heading-v21{gap:6px}.history-confirm-pill-v21{font-size:11px;padding:7px 9px}.history-archive-metrics-v21 span{font-size:9px}}
