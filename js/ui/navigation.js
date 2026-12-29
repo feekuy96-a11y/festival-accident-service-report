@@ -23,6 +23,7 @@ function switchPage(page) {
   });
   document.querySelectorAll(".nav-item, .bottom-nav-item").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.page === page);
+    if(btn.classList.contains("bottom-nav-item")){if(btn.dataset.page===page)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");}
   });
   document.getElementById("pageTitle").textContent = PAGE_META[page][0];
   const activeSec = document.getElementById(`page-${page}`);
@@ -48,7 +49,7 @@ function playPageWave() {
   if(header)wave.style.setProperty("--page-wave-top",Math.max(0,Math.round(header.getBoundingClientRect().bottom))+"px");
   document.body.appendChild(wave);
   wave.addEventListener("animationend",()=>wave.remove(),{once:true});
-  setTimeout(()=>wave.remove(),650);
+  setTimeout(()=>wave.remove(),950);
 }
 
 // Guided tour: targets existing page controls; never clicks or changes data.
