@@ -15,9 +15,11 @@ function syncAllUI(){
   for(const el of document.querySelectorAll("#accidentInputBody input,#accidentInputBodyMobile input,#page-entry input"))el.disabled=!canEdit;
   for(const id of ["btnConfirmEmptyDay","btnClearDay"])document.getElementById(id).disabled=!canEdit;
   for(const id of ["btnPrevDay","btnNextDay"])document.getElementById(id).disabled=!canNavigate;
+  const dayBadge=document.getElementById("entryDayIndexBadge"),dayBadgeWrap=document.getElementById("entryDayIndexBadgeWrap");
+  dayBadge.textContent=dayInfo?.label||"";dayBadgeWrap.hidden=!dayInfo;
   if(!dayInfo){document.getElementById("entryDateHeading").textContent="ยังไม่ได้กำหนดช่วงวัน";document.getElementById("entryDayPills").textContent="";document.getElementById("entryDayAccTotalBadge").textContent="—";document.getElementById("entryProgressBadge").textContent="—";for(const el of document.querySelectorAll("#accidentInputBody input,#accidentInputBodyMobile input,#page-entry input"))el.value="";validateAccidentRows(emptyDay());refreshDailyConfirmV4();}
   else{
-   document.getElementById("entryDateHeading").textContent=dayInfo.label+" • "+dayInfo.full;renderDayPills("entryDayPills",c,days);updatePrevNextButtons(c,days);
+   document.getElementById("entryDateHeading").textContent=dayInfo.full;renderDayPills("entryDayPills",c,days);updatePrevNextButtons(c,days);
    const curRec=c.records[dayInfo.iso]||emptyDay();syncConfirmEmptyBtn(curRec);
    for(const [id,k] of [["svcCenterUser","centerUser"],["svcRestCount","restCount"],["svcRestUser","restUser"],["svcAllCount","allCount"],["svcAllUser","allUser"],["svcToiletUser","toiletUser"],["svcTruckHelp","truckHelp"]])document.getElementById(id).value=curRec.svc[k];
    document.getElementById("entryDayAccTotalBadge").textContent="รวม "+metricTextV3(metricStatV3(c,[dayInfo],"event"))+" ครั้ง";
