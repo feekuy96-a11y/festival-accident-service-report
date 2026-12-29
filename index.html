@@ -475,14 +475,14 @@
       <!-- =============================================================== -->
       <section id="page-export" class="hidden space-y-4 sm:space-y-5">
         <div id="exportControlsV5" class="card-surface rounded-3xl p-5 sm:p-6 space-y-4">
-          <div id="exportFilenamePreview" class="text-[15px] sm:text-[18px] font-semibold text-obsidian-900 leading-snug">—</div>
+          <div id="exportFilenamePreview" hidden class="text-[15px] sm:text-[18px] font-semibold text-obsidian-900 leading-snug">—</div>
           <div class="grid grid-cols-2 gap-3">
             <label class="block text-sm font-semibold text-obsidian-900">วันที่รายงาน
               <select id="exportDayV5" class="input-field w-full px-3 text-sm" disabled></select>
             </label>
             <label class="block text-sm font-semibold text-obsidian-900">รูปแบบไฟล์
               <select id="exportFormatV5" class="input-field w-full px-3 text-sm">
-                <option value="pdf">PDF</option><option value="jpg">JPG</option><option value="xlsx">Excel</option>
+                <option value="pdf">PDF</option><option value="jpg" selected>JPG</option><option value="xlsx">Excel</option>
               </select>
             </label>
           </div>
