@@ -55,14 +55,14 @@
 /* Guided tour: spotlight never receives clicks or changes the target. */
 #helpModal[hidden] { display: none !important; }
 #helpModal.guided-tour { position: fixed; inset: 0; z-index: 100; overflow: hidden; isolation: isolate; }
-#helpTourSpotlight { position: absolute; border: 2px solid var(--gold, #C9A24D); border-radius: 16px; box-shadow: 0 0 0 200vmax rgba(9,13,22,.66), 0 0 20px rgba(201,162,77,.72); pointer-events: none; }
+#helpTourSpotlight { position: absolute; border: 2px solid var(--accent-2, #C9A24D); border-radius: 16px; box-shadow: 0 0 0 200vmax rgba(9,13,22,.66), 0 0 20px var(--accent-border,rgba(201,162,77,.72)); pointer-events: none; }
 .guided-tour-panel { position: absolute; width: min(390px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 16px; border: 1px solid rgba(255,255,255,.8); border-radius: 20px; background: #fff; color: #0f172a; box-shadow: 0 12px 44px rgba(9,13,22,.32); box-sizing: border-box; }
-.guided-tour-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#helpModal > #helpTourPanel > .guided-tour-heading { background: transparent !important; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .guided-tour-count { font-size: 12px; font-weight: 700; color: var(--gold-deep, #946F24); }
 .guided-tour-close { border: 0; background: #f1f5f9; border-radius: 12px; width: 44px; height: 44px; font-size: 24px; line-height: 1; color: #334155; }
 .guided-tour-panel h2 { margin: 5px 0 7px; font-weight: 700; font-size: 17px; }
 .guided-tour-panel p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: #334155; }
-.guided-tour-panel progress { display: block; width: 100%; height: 6px; accent-color: var(--gold, #C9A24D); margin-bottom: 14px; }
+.guided-tour-panel progress { display: block; width: 100%; height: 6px; accent-color: var(--accent-2, #C9A24D); margin-bottom: 14px; }
 .guided-tour-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
 .guided-tour-actions button { min-height: 44px; padding: 7px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 13px; font-weight: 600; }
 .guided-tour-actions button:disabled { opacity: .48; cursor: not-allowed; }
