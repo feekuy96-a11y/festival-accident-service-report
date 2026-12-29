@@ -27,6 +27,7 @@ function syncAllUI(){
   refreshExportPreviewV5();
  }
  renderRemoteHoldV2();
+ syncDailySaveProgressV12();
 }
 
 const FESTIVAL_PALETTES = {
