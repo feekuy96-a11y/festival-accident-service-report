@@ -106,6 +106,7 @@ function initApp() {
       </div>
     </div>
   `).join("");
+  setupFloatingLabelsV13();
   setupDailySectionsV6();
   document.querySelectorAll("#accidentInputBody input, #accidentInputBodyMobile input").forEach(inp => {
     inp.addEventListener("input", (e) => {
