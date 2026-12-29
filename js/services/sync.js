@@ -33,7 +33,13 @@ function campaignScopeV2(){
  return {blocked:false,message:""};
 }
 function committedCampaignV3(){const c=getActiveCampaign();if(!isApiEnabled())return c;if(!_scopeStatusV2.get(activeCampaignIdV3())?.verified||!c.committedConfig)return null;const currentDay=c.selectedDateV3||getDayList(c)[c.selectedDay]?.iso;const committed={...c,...configFieldsV3(c.committedConfig),records:c.committedRecords||{}};const days=getDayList(committed);const index=days.findIndex(x=>x.iso===currentDay);committed.selectedDay=index>=0?index:Math.min(Math.max(0,c.selectedDay),Math.max(0,days.length-1));return committed;}
-function reportReadyV3(){const c=committedCampaignV3(),day=c&&getDayList(c)[c.selectedDay],q=readQueue(),id=activeCampaignIdV3();return !campaignScopeV2().blocked&&!!day&&!hasUnconfirmedDailyDraftsV4(id)&&Object.values(c.base).every(knownMetricV3)&&getDayList(c).every((d,i)=>i<=c.selectedDay||c.records[d.iso]?reportDayKnownV3(c,d):true)&&!Object.keys(q).some(k=>k==="config:"+id||k.startsWith("day:"+id+":")||k.startsWith("review:config:"+id+":")||k.startsWith("review:day:"+id+":"));}
+function reportReadyV3(){
+ const c=committedCampaignV3(),days=c?getDayList(c):[],day=days[c?.selectedDay],q=readQueue(),id=activeCampaignIdV3();
+ if(!isApiEnabled()||campaignScopeV2().blocked||!day||hasUnconfirmedDailyDraftsV4(id)||Object.keys(q).some(k=>k==="config:"+id||k.startsWith("day:"+id+":")||k.startsWith("review:config:"+id+":")||k.startsWith("review:day:"+id+":")))return false;
+ // A confirmed server record is the report source, including explicitly saved blank numeric fields.
+ const confirmed=(key,r)=>typeof r?.revision==="string"&&r.revision.length>0&&_remoteRevisions.get(key)===r.revision;
+ return confirmed("config:"+id,c.committedConfig)&&days.every((d,i)=>i>c.selectedDay&&!Object.hasOwn(c.records,d.iso)||confirmed("day:"+id+":"+d.iso,c.records[d.iso]));
+}
 function reportSignatureV3(){const c=committedCampaignV3();return c?JSON.stringify([activeCampaignIdV3(),c.startDate,c.endDate,c.base,c.committedConfig?.revision,c.selectedDay,c.records]):null;}
 function renderRemoteHoldV2(){
  const state=campaignScopeV2(),reportReady=reportReadyV3();
@@ -41,7 +47,7 @@ function renderRemoteHoldV2(){
  let alert=document.getElementById("v2-scope-alert-"+name);
  if(!alert){alert=document.createElement("div");alert.id="v2-scope-alert-"+name;alert.className="p-3 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 font-semibold";alert.setAttribute("role","status");page.prepend(alert);}
  const exportHeld=name==="export"&&!reportReady;const blocked=state.blocked||exportHeld;
- alert.textContent=state.blocked?state.message:exportHeld?"ข้อมูลยังไม่ครบหรือมีร่างรอบันทึก ดูตัวอย่างข้อมูลที่บันทึกแล้วได้ แต่ยังส่งออกไม่ได้":"";alert.hidden=!blocked;alert.style.display=blocked?"":"none";
+ alert.textContent=state.blocked?state.message:exportHeld?"ยังมีวันที่ไม่ได้ยืนยันการบันทึกหรือร่างรอบันทึก ดูตัวอย่างได้ แต่ยังส่งออกไม่ได้":"";alert.hidden=!blocked;alert.style.display=blocked?"":"none";
  if(name!=="entry"){for(const el of [...page.children]){if(el===alert||name==="export"&&el.id==="exportControlsV5")continue;
  if(blocked&&!(name==="export"&&el.id==="exportPreviewPanelV5"&&!state.blocked&&committedCampaignV3())&&!(state.cached&&name==="dashboard"&&_scopeStatusV2.get(activeCampaignIdV3())?.hasConfig&&committedCampaignV3())){if(!_scopeHiddenV2.has(el))_scopeHiddenV2.set(el,el.style.display);el.style.display="none";}
  else if(_scopeHiddenV2.has(el)){el.style.display=_scopeHiddenV2.get(el);_scopeHiddenV2.delete(el);}}}

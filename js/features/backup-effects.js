@@ -73,7 +73,7 @@ async function openExportPreviewV5(){
  exportPreviewV5=null;const serial=++exportPreviewSerialV5,key=exportPreviewContextV5;
  const valid=()=>serial===exportPreviewSerialV5&&key===exportPreviewContextV5&&currentExportFormatV5()===x.format;
  refreshExportPreviewV5();
- await runWithExportLock("btnPreviewReportV5",()=>{if(!valid()||!renderReportCanvas({partialPreview:!x.ready}))return;exportPreviewV5={serial,context:key};refreshExportPreviewV5();},{format:x.format,preview:true,isCurrent:valid});
+ await runWithExportLock("btnPreviewReportV5",()=>{if(!valid()||!renderReportCanvas())return;exportPreviewV5={serial,context:key};refreshExportPreviewV5();},{format:x.format,preview:true,isCurrent:valid});
 }
 async function downloadExportPreviewV5(){
  refreshExportPreviewV5();const x=exportContextV5(),receipt=exportPreviewV5;if(!receipt||!x.ready)return;

@@ -1,8 +1,8 @@
 // =========================================================================
 // PIXEL-EXACT CANVAS REPORT RENDERER (TH SarabunPSK — 1806x2630)
 // =========================================================================
-function renderReportCanvas({partialPreview=false}={}) {
-  const c=committedCampaignV3();if(!c)return null;
+function renderReportCanvas() {
+  const c=committedCampaignV3();
   const days = getDayList(c);if(!days[c.selectedDay])return null;
   const firstDay = days[0];
   const lastDay = days[days.length - 1];
@@ -10,11 +10,6 @@ function renderReportCanvas({partialPreview=false}={}) {
   const dayInfo = days[idx];
   const daily = computeDayTotals(c, dayInfo.iso);
   const cum = computeCumulative(c, days, idx);
-  const previewMetric=t=>t.known?(t.complete?"":"≥")+t.sum.toLocaleString("en-US"):"—";
-  const knownValue=v=>knownMetricV3(v)?Number(v).toLocaleString("en-US"):"—";
-  const serviceStat=(ds,keys)=>{let sum=0,known=0,total=0;for(const d of ds){const r=c.records[d.iso];for(const k of keys){total++;const v=r?.svc?.[k];if(knownMetricV3(v)){known++;sum+=Number(v);}else if(r?.confirmedEmpty===true){known++;}}}return {sum,known,total,complete:total>0&&known===total};};
-  const previewFields=[["event"],["dead"],["hurt"],["centerUser","allUser"],["toiletUser"],["truckHelp"],["restUser"]];
-  const previewKpi=(ds,i)=>previewMetric(i<3?metricStatV3(c,ds,previewFields[i][0]):serviceStat(ds,previewFields[i]));
   const rangeFull = `${firstDay.full} - ${lastDay.full}`;
   const rangeShort = `${firstDay.short} - ${lastDay.short}`;
 
@@ -73,7 +68,7 @@ function renderReportCanvas({partialPreview=false}={}) {
   setFont(56, true); ctx.fillText(`ระหว่างวันที่  ${rangeFull}`, W / 2, y + 216);
   y += hNavy;
 
-  drawCell(0, y, W, hDateBar, partialPreview?`ตัวอย่างเท่านั้น • ข้อมูลยังไม่ครบ • ${dayInfo.full}`:`ประจำวันที่ ${dayInfo.full}`, { fill: COLORS.blue, size: 58, bold: true, border: false });
+  drawCell(0, y, W, hDateBar, `ประจำวันที่ ${dayInfo.full}`, { fill: COLORS.blue, size: 58, bold: true, border: false });
   y += hDateBar;
 
   const kpiTotalH = hKpiHdr + 8 * hKpiRow;
@@ -96,17 +91,17 @@ function renderReportCanvas({partialPreview=false}={}) {
     ["5. ใช้บริการห้องน้ำ", daily.toilet, cum.toilet, "ครั้ง"],
     ["6. รถช่วยเหลือ", daily.truckHelp, cum.truckHelp, "ครั้ง"],
     ["7. จุดพักรถ", daily.restUser, cum.restUser, "คัน"]
-  ].forEach(([label, dv, cv, unit], i) => {
+  ].forEach(([label, dv, cv, unit]) => {
     drawCell(kC.x, y, kC.w, hKpiRow, label, { fill: COLORS.white, size: 32, bold: true, align: "left", padX: 16 });
-    drawCell(kGH.x, y, kGH.w, hKpiRow, partialPreview?previewKpi([dayInfo],i):dashOrNum(dv), { fill: COLORS.white, size: 32, bold: true });
+    drawCell(kGH.x, y, kGH.w, hKpiRow, dashOrNum(dv), { fill: COLORS.white, size: 32, bold: true });
     drawCell(kIJ.x, y, kIJ.w, hKpiRow, unit, { fill: COLORS.white, size: 32, bold: true });
-    drawCell(kKL.x, y, kKL.w, hKpiRow, partialPreview?previewKpi(days.slice(0,idx+1),i):dashOrNum(cv), { fill: COLORS.white, size: 32, bold: true });
+    drawCell(kKL.x, y, kKL.w, hKpiRow, dashOrNum(cv), { fill: COLORS.white, size: 32, bold: true });
     drawCell(kMN.x, y, kMN.w, hKpiRow, unit, { fill: COLORS.white, size: 32, bold: true });
     y += hKpiRow;
   });
   const kGL = spanX(5, 10);
   drawCell(kC.x, y, kC.w, hKpiRow, `8. จำนวนเจ้าหน้าที่ผู้ปฏิบัติงาน (${rangeShort})`, { fill: COLORS.white, size: 30, bold: true, align: "left", padX: 16 });
-  drawCell(kGL.x, y, kGL.w, hKpiRow, partialPreview?knownValue(c.base.staff):toNum(c.base.staff).toLocaleString("en-US"), { fill: COLORS.white, size: 32, bold: true });
+  drawCell(kGL.x, y, kGL.w, hKpiRow, toNum(c.base.staff).toLocaleString("en-US"), { fill: COLORS.white, size: 32, bold: true });
   drawCell(kMN.x, y, kMN.w, hKpiRow, "คน", { fill: COLORS.white, size: 32, bold: true });
   y += hKpiRow;
 
@@ -138,14 +133,12 @@ function renderReportCanvas({partialPreview=false}={}) {
     const s = (c.records[d.iso] || emptyDay()).svc;
     sumF += toNum(s.centerUser); sumG += toNum(s.restCount); sumH += toNum(s.restUser);
     sumI += toNum(s.allCount); sumJ += toNum(s.allUser); sumL += toNum(s.toiletUser); sumN += toNum(s.truckHelp);
-    const svcValue=k=>previewMetric(serviceStat([d],[k]));
-    const vals = partialPreview?[d.full,"","",knownValue(c.base.center),svcValue("centerUser"),svcValue("restCount"),svcValue("restUser"),svcValue("allCount"),svcValue("allUser"),knownValue(c.base.toilet),svcValue("toiletUser"),knownValue(c.base.truck),svcValue("truckHelp")]:[d.full, "", "", toNum(c.base.center) || "", dashOrVal(s.centerUser), dashOrVal(s.restCount), dashOrVal(s.restUser), s.allCount ? dashOrVal(s.allCount) : "", s.allUser ? dashOrVal(s.allUser) : "", toNum(c.base.toilet) || "", dashOrVal(s.toiletUser), toNum(c.base.truck) || "", dashOrVal(s.truckHelp)];
+    const vals = [d.full, "", "", toNum(c.base.center) || "", dashOrVal(s.centerUser), dashOrVal(s.restCount), dashOrVal(s.restUser), s.allCount ? dashOrVal(s.allCount) : "", s.allUser ? dashOrVal(s.allUser) : "", toNum(c.base.toilet) || "", dashOrVal(s.toiletUser), toNum(c.base.truck) || "", dashOrVal(s.truckHelp)];
     for (let ci = 0; ci < 13; ci++) drawCell(colX[ci], y, colW[ci], hSvcRow, vals[ci], { fill: colFills[ci], size: 32, bold: ci === 0 });
     y += hSvcRow;
   });
   const totFills = [COLORS.orange, COLORS.lightBlue, COLORS.lightBlue, COLORS.lightYellow, COLORS.orange, COLORS.lightYellow, COLORS.orange, COLORS.lightBlue, COLORS.lightBlue, COLORS.lightYellow, COLORS.orange, COLORS.lightYellow, COLORS.orange];
-  const svcTotal=k=>previewMetric(serviceStat(days,[k]));
-  const totVals = partialPreview?["รวม","","",knownValue(c.base.center),svcTotal("centerUser"),svcTotal("restCount"),svcTotal("restUser"),svcTotal("allCount"),svcTotal("allUser"),knownValue(c.base.toilet),svcTotal("toiletUser"),knownValue(c.base.truck),svcTotal("truckHelp")]:["รวม", "", "", toNum(c.base.center) || "", sumF.toLocaleString("en-US"), sumG.toLocaleString("en-US"), sumH.toLocaleString("en-US"), sumI > 0 ? sumI.toLocaleString("en-US") : "", sumJ > 0 ? sumJ.toLocaleString("en-US") : "", toNum(c.base.toilet) || "", sumL.toLocaleString("en-US"), toNum(c.base.truck) || "", sumN.toLocaleString("en-US")];
+  const totVals = ["รวม", "", "", toNum(c.base.center) || "", sumF.toLocaleString("en-US"), sumG.toLocaleString("en-US"), sumH.toLocaleString("en-US"), sumI > 0 ? sumI.toLocaleString("en-US") : "", sumJ > 0 ? sumJ.toLocaleString("en-US") : "", toNum(c.base.toilet) || "", sumL.toLocaleString("en-US"), toNum(c.base.truck) || "", sumN.toLocaleString("en-US")];
   for (let ci = 0; ci < 13; ci++) drawCell(colX[ci], y, colW[ci], hSvcTot, totVals[ci], { fill: totFills[ci], size: 32, bold: [0, 3, 4, 6, 10, 12].includes(ci) });
   y += hSvcTot;
 
@@ -165,14 +158,14 @@ function renderReportCanvas({partialPreview=false}={}) {
   UNITS.forEach((u, ui) => {
     const cur = curAcc[ui], cu = cum.byUnit[ui];
     drawCell(colX[0], y, colW[0], hAccRow, u, { fill: COLORS.white, size: 32, bold: true, align: "left", padX: 20 });
-    const vals = partialPreview?["event","dead","hurt"].flatMap(k=>[previewMetric(metricStatV3(c,[dayInfo],k,ui)),previewMetric(metricStatV3(c,days.slice(0,idx+1),k,ui))]):[dashOrVal(cur.event), dashOrNum(cu.event), dashOrVal(cur.dead), dashOrNum(cu.dead), dashOrVal(cur.hurt), dashOrNum(cu.hurt)];
+    const vals = [dashOrVal(cur.event), dashOrNum(cu.event), dashOrVal(cur.dead), dashOrNum(cu.dead), dashOrVal(cur.hurt), dashOrNum(cu.hurt)];
     accPairs.forEach(([c1, c2], pi) => { const sp = spanX(c1, c2); drawCell(sp.x, y, sp.w, hAccRow, vals[pi], { fill: COLORS.white, size: 32, bold: true }); });
     y += hAccRow;
   });
   drawCell(colX[0], y, colW[0], hAccTot, "รวม", { fill: COLORS.orange, size: 34, bold: true });
   [daily.event, cum.event, daily.dead, cum.dead, daily.hurt, cum.hurt].forEach((val, pi) => {
     const sp = spanX(accPairs[pi][0], accPairs[pi][1]);
-    drawCell(sp.x, y, sp.w, hAccTot, partialPreview?previewMetric(metricStatV3(c,pi%2?days.slice(0,idx+1):[dayInfo],["event","dead","hurt"][Math.floor(pi/2)])):val.toLocaleString("en-US"), { fill: COLORS.orange, size: 32, bold: true });
+    drawCell(sp.x, y, sp.w, hAccTot, val.toLocaleString("en-US"), { fill: COLORS.orange, size: 32, bold: true });
   });
   y += hAccTot;
 
@@ -181,7 +174,7 @@ function renderReportCanvas({partialPreview=false}={}) {
   ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   setFont(40, true); ctx.fillText("รายงานโดย", fLeft.x + fLeft.w / 2, y + 40);
   setFont(40, true); ctx.fillText("แขวงทางหลวงปัตตานี สำนักงานทางหลวงที่ 18", fLeft.x + fLeft.w / 2, y + 102);
-  setFont(38, true); ctx.fillText(partialPreview?"≥ ข้อมูลบางส่วน • — ยังไม่มีข้อมูล":`ข้อมูล ณ วันที่ ${dayInfo.cutoff}`, fLeft.x + fLeft.w / 2, y + 164);
+  setFont(38, true); ctx.fillText(`ข้อมูล ณ วันที่ ${dayInfo.cutoff}`, fLeft.x + fLeft.w / 2, y + 164);
   if (loadedAssets.footer) ctx.drawImage(loadedAssets.footer, fRight.x, y, fRight.w, hFooter);
   return canvas;
 }
