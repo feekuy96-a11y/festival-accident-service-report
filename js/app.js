@@ -9,7 +9,6 @@ function initApp() {
   document.querySelectorAll("[data-goto]").forEach(btn => {
     btn.addEventListener("click", () => switchPage(btn.dataset.goto));
   });
-  document.getElementById("btnQuickExport").addEventListener("click", () => switchPage("export"));
   document.getElementById("btnGoExportFromEntry").addEventListener("click", () => switchPage("export"));
 
   // One-Handed Prev / Next Day
