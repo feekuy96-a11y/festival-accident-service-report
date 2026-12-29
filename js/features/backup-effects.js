@@ -268,15 +268,15 @@ function scheduleDailyAutoExportV14(id,iso,stamp,updatedAt){
  },650);
 }
 
-// Native file sharing. Platform tiles are chooser preferences, not direct app routing.
+// Native selected-format file sharing. Platform tiles are chooser preferences, not direct app routing.
 let reportShareStateV25=null,reportShareTokenV25=0;
 function reportShareMatchV25(state){
- const x=exportContextV5();return !!state&&currentPage==="export"&&x.ready&&x.campaignId===state.campaignId&&x.day===state.day&&x.signature===state.signature&&exportPreviewV5===state.receipt&&state.receipt.context===exportPreviewContextV5;
+ const x=exportContextV5();return !!state&&currentPage==="export"&&x.ready&&x.campaignId===state.campaignId&&x.day===state.day&&x.format===state.format&&x.signature===state.signature&&exportPreviewV5===state.receipt&&state.receipt.context===exportPreviewContextV5;
 }
 function reportShareDialogV25(){
  let d=document.getElementById("reportShareDialogV25");if(d)return d;
  d=document.createElement("dialog");d.id="reportShareDialogV25";d.className="report-share-dialog-v25";d.setAttribute("aria-labelledby","reportShareTitleV25");
- d.innerHTML=`<header><h2 id="reportShareTitleV25">แชร์รายงาน JPG</h2><button type="button" data-close aria-label="ปิด">✕</button></header><p data-status role="status"></p><div class="report-share-apps-v25"><button type="button" data-app="LINE" aria-label="แชร์ภาพผ่านเมนูเครื่อง เลือก LINE" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="#06C755"/><path fill="white" d="M24 9c-9 0-16 5.8-16 13 0 6.5 5.6 11.8 13 12.7.5.1.9.6.8 1.1l-.4 3c-.1.8.7 1.1 1.3.8 6-3.4 17.3-9.4 17.3-17.6C40 14.8 33 9 24 9Z"/><text x="24" y="26" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="900" fill="#06C755">LINE</text></svg><span>LINE</span></button><button type="button" data-app="Facebook" aria-label="แชร์ภาพผ่านเมนูเครื่อง เลือก Facebook" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1877F2"/><path fill="#fff" d="M27.5 46V28.4h6l.9-7h-6.9V17c0-2 .6-3.4 3.5-3.4h3.7V7.2c-.6-.1-2.9-.3-5.4-.3-5.5 0-9.2 3.3-9.2 9.5v5h-6.2v7h6.2V46z"/></svg><span>Facebook</span></button><button type="button" data-app="X" aria-label="แชร์ภาพผ่านเมนูเครื่อง เลือก X" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#111827"/><path d="M12 11h7.5l9 12L39 11h-3.8l-8.4 9.7L19.6 11H12Zm7.6 3 17 23h-3.9l-17-23h3.9ZM11 37l11-12.7 1.8 2.5-8.9 10.2H11Zm17.5-13.8L39 37h-7.6l-9.4-12.3 1.8-2.1L34.5 37H39Z" fill="#fff" fill-rule="evenodd"/></svg><span>X</span></button></div><button type="button" data-save class="input-field report-share-download-v25" disabled>ดาวน์โหลด JPG</button>`;
+ d.innerHTML=`<header><h2 id="reportShareTitleV25">แชร์รายงาน</h2><button type="button" data-close aria-label="ปิด">✕</button></header><p data-status role="status"></p><div class="report-share-apps-v25"><button type="button" data-app="LINE" aria-label="แชร์ไฟล์ผ่านเมนูเครื่อง เลือก LINE" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="13" fill="#06C755"/><path fill="white" d="M24 9c-9 0-16 5.8-16 13 0 6.5 5.6 11.8 13 12.7.5.1.9.6.8 1.1l-.4 3c-.1.8.7 1.1 1.3.8 6-3.4 17.3-9.4 17.3-17.6C40 14.8 33 9 24 9Z"/><text x="24" y="26" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="900" fill="#06C755">LINE</text></svg><span>LINE</span></button><button type="button" data-app="Facebook" aria-label="แชร์ไฟล์ผ่านเมนูเครื่อง เลือก Facebook" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1877F2"/><path fill="#fff" d="M27.5 46V28.4h6l.9-7h-6.9V17c0-2 .6-3.4 3.5-3.4h3.7V7.2c-.6-.1-2.9-.3-5.4-.3-5.5 0-9.2 3.3-9.2 9.5v5h-6.2v7h6.2V46z"/></svg><span>Facebook</span></button><button type="button" data-app="X" aria-label="แชร์ไฟล์ผ่านเมนูเครื่อง เลือก X" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#111827"/><path d="M12 11h7.5l9 12L39 11h-3.8l-8.4 9.7L19.6 11H12Zm7.6 3 17 23h-3.9l-17-23h3.9ZM11 37l11-12.7 1.8 2.5-8.9 10.2H11Zm17.5-13.8L39 37h-7.6l-9.4-12.3 1.8-2.1L34.5 37H39Z" fill="#fff" fill-rule="evenodd"/></svg><span>X</span></button></div><button type="button" data-save class="input-field report-share-download-v25" disabled>ดาวน์โหลด</button>`;
  d.querySelector("[data-close]").addEventListener("click",()=>d.close());d.addEventListener("close",()=>{reportShareTokenV25++;reportShareStateV25=null;document.getElementById("btnShareReportV25")?.focus({preventScroll:true});});
  d.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>void shareReportFileV25(b.dataset.app)));
  d.querySelector("[data-save]").addEventListener("click",()=>{if(reportShareMatchV25(reportShareStateV25)&&reportShareStateV25.file)saveReportShareFileV25(reportShareStateV25.file);});
@@ -290,23 +290,30 @@ function fileFromReportUriV25(uri,name){
  const raw=atob(match[1]),bytes=Uint8Array.from(raw,v=>v.charCodeAt(0));return new File([bytes],name,{type:"image/jpeg"});
 }
 function saveReportShareFileV25(file){
- const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);showToast("ดาวน์โหลด JPG เรียบร้อย");
+ const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);showToast("ดาวน์โหลดไฟล์เรียบร้อย");
 }
 async function prepareReportShareV25(d,state){
- const token=state.token,status=d.querySelector("[data-status]");reportShareButtonsV25(d,true);status.textContent="กำลังเตรียมภาพ…";
+ const token=state.token,status=d.querySelector("[data-status]");reportShareButtonsV25(d,true);status.textContent="กำลังเตรียมไฟล์…";
  try{
-  if(!await ensureFreshCampaignV4(state.campaignId)){if(d.open&&token===reportShareTokenV25)status.textContent="ยังเตรียมภาพไม่ได้ กรุณาลองใหม่";return;}
+  if(!await ensureFreshCampaignV4(state.campaignId)){if(d.open&&token===reportShareTokenV25)status.textContent="ยังเตรียมไฟล์ไม่ได้ กรุณาลองใหม่";return;}
   if(!reportShareMatchV25(state)||token!==reportShareTokenV25||!d.open)return;
   const canvas=document.getElementById("reportCanvas"),x=exportContextV5(),info=x.days.find(v=>v.iso===state.day);
-  if(!canvas||!info)throw Error("missing_image");
-  state.file=fileFromReportUriV25(canvas.toDataURL("image/jpeg",.96),getBaseFileName(info)+".jpg");
+  if(!canvas||!info)throw Error("missing_report");
+  let file;
+  if(state.format==="xlsx"){await ensureFeatureLibraryV3("excel");if(!reportShareMatchV25(state))return;const {buffer,fname}=await buildReportExcelV26();file=new File([buffer],fname,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});}
+  else if(state.format==="pdf"){await ensureFeatureLibraryV3("pdf");if(!reportShareMatchV25(state))return;const {pdf,fname}=buildReportPdfV26();file=new File([pdf.output("arraybuffer")],fname,{type:"application/pdf"});}
+  else if(state.format==="jpg")file=fileFromReportUriV25(canvas.toDataURL("image/jpeg",.96),getBaseFileName(info)+".jpg");
+  else throw Error("invalid_format");
+  if(!reportShareMatchV25(state)||token!==reportShareTokenV25||!d.open)return;
+  state.file=file;
   status.textContent="";reportShareButtonsV25(d,false);
- }catch(e){if(d.open&&token===reportShareTokenV25)status.textContent="เตรียมภาพไม่สำเร็จ";}
+ }catch(e){if(d.open&&token===reportShareTokenV25)status.textContent="เตรียมไฟล์ไม่สำเร็จ";}
 }
 async function openReportShareV25(){
  refreshExportPreviewV5();const x=exportContextV5(),receipt=exportPreviewV5;if(!x.ready||!receipt)return;
- const d=reportShareDialogV25();if(typeof d.showModal!=="function"){showToast("กรุณาใช้ดาวน์โหลด JPG");return;}
- const state={campaignId:x.campaignId,day:x.day,signature:x.signature,receipt,token:++reportShareTokenV25,file:null};reportShareStateV25=state;
+ const d=reportShareDialogV25();if(typeof d.showModal!=="function"){showToast("กรุณาใช้ดาวน์โหลดไฟล์");return;}
+ const state={campaignId:x.campaignId,day:x.day,format:x.format,signature:x.signature,receipt,token:++reportShareTokenV25,file:null};reportShareStateV25=state;
+ d.querySelector("h2").textContent="แชร์รายงาน "+exportFormatsV5[x.format];d.querySelector("[data-save]").textContent="ดาวน์โหลด "+exportFormatsV5[x.format];
  if(!d.open)d.showModal();await prepareReportShareV25(d,state);
 }
 async function shareReportFileV25(app){
@@ -315,5 +322,5 @@ async function shareReportFileV25(app){
  const data={files:[state.file],title:state.file.name};
  if(typeof navigator.share!=="function"||typeof navigator.canShare!=="function"||!navigator.canShare({files:data.files})){saveReportShareFileV25(state.file);return;}
  try{await navigator.share(data);if(d.open&&reportShareMatchV25(state))d.close();}
- catch(e){if(e?.name!=="AbortError"&&reportShareMatchV25(state))showToast("แชร์ไฟล์ไม่ได้ กรุณาใช้ดาวน์โหลด JPG");}
+ catch(e){if(e?.name!=="AbortError"&&reportShareMatchV25(state))showToast("แชร์ไฟล์ไม่ได้ กรุณาใช้ดาวน์โหลด");}
 }
