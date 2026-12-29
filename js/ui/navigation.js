@@ -40,7 +40,7 @@ function switchPage(page) {
 
 // Guided tour: targets existing page controls; never clicks or changes data.
 const HELP_TOUR_STEPS = [
-  { page: "dashboard", target: "#quickCampaignSelect", title: "เลือกเทศกาลและปี", text: "เลือกเทศกาลและปี พ.ศ. จากแถบด้านบนก่อนใช้งาน ข้อมูลทุกหน้าจะแสดงตามรอบเดียวกัน" },
+  { page: "dashboard", target: "#quickCampaignContext", title: "เลือกเทศกาลและปี", text: "เลือกเทศกาลและปี พ.ศ. จากแถบด้านบนก่อนใช้งาน ข้อมูลทุกหน้าจะแสดงตามรอบเดียวกัน" },
   { page: "dashboard", target: "#heroRingPct", title: "ดูความคืบหน้า", text: "วงกลมแสดงสัดส่วนวันที่ยืนยันแล้ว ภาพรวมและกราฟสรุปข้อมูลตามรอบที่เลือก" },
   { page: "entry", target: "#entryDayPills", title: "เลือกวันที่บันทึก", text: "แตะวันที่ที่ต้องการ วงกลมสีเขียวพร้อมเครื่องหมายถูกคือวันที่ยืนยันแล้ว ขอบวงกลมสีเด่นคือวันที่เลือกอยู่" },
   { page: "entry", target: "#entrySectionsNavV6", title: "เลือกหมวดข้อมูล", text: "เลื่อนแถบหัวข้อเพื่อเลือกการให้บริการประชาชนหรือหมวดทางหลวง แล้วกรอกเฉพาะข้อมูลของวันนั้น" },
