@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090D16" />
+  <meta name="theme-color" content="#EEF1F6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ระบบสรุปอุบัติเหตุและการใช้บริการช่วงเทศกาล — แขวงทางหลวงปัตตานี</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/01-fonts.css" />
   <link rel="stylesheet" href="css/02-base.css" />
   <link rel="stylesheet" href="css/03-glass.css" />
@@ -25,7 +26,29 @@
   <link rel="stylesheet" href="css/13-effects.css" />
   <link rel="stylesheet" href="css/00-tailwind.generated.css" />
 </head>
-<body data-theme="minimal" class="min-h-screen text-slate-900">
+<body data-festival="newyear" data-fest-palette="ny_coral" class="min-h-screen text-slate-900 auto-festival-theme">
+  <script>
+  // Theme/cache bootstrap before visible markup; reuse existing persisted values once.
+  const STORAGE_KEY="pattani_doh_festival_system_v2",BRAND_KEY="pattani_doh_brand_v1";
+  const DEFAULT_FESTIVAL_V16="เทศกาลปีใหม่",DEFAULT_THEME_V16={theme:"minimal",autoFestivalTheme:true,nyPalette:"ny_coral",skPalette:"sk_aqua"};
+  function readStartupJSONV16(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch(e){return null;}}
+  const startupCacheV16={store:readStartupJSONV16(STORAGE_KEY),brand:readStartupJSONV16(BRAND_KEY)};
+  function takeStartupJSONV16(slot,key){if(Object.hasOwn(startupCacheV16,slot)){const v=startupCacheV16[slot];delete startupCacheV16[slot];return v;}return readStartupJSONV16(key);}
+  let appliedThemeSignatureV16="";
+  function paintThemeShellV16(preferences,festival){
+    const p=preferences||DEFAULT_THEME_V16,auto=p.autoFestivalTheme!==false,mode=festival==="เทศกาลสงกรานต์"?"songkran":"newyear";
+    const manual=["minimal","obsidian","emerald","navy","rose"].includes(p.theme)?p.theme:DEFAULT_THEME_V16.theme;
+    const valid=mode==="songkran"?["sk_aqua","sk_mint","sk_sunset"]:["ny_coral","ny_candy","ny_gold"];
+    const chosen=mode==="songkran"?p.skPalette:p.nyPalette,palette=valid.includes(chosen)?chosen:valid[0];
+    const signature=[auto,mode,manual,palette].join("|");if(signature===appliedThemeSignatureV16)return;
+    appliedThemeSignatureV16=signature;
+    const body=document.body;body.classList.toggle("auto-festival-theme",auto);body.dataset.festival=mode;
+    if(auto){body.removeAttribute("data-theme");body.dataset.festPalette=palette;}else{body.dataset.theme=manual;body.removeAttribute("data-fest-palette");}
+    const color=getComputedStyle(body).getPropertyValue(!auto&&manual==="obsidian"?"--shell-1":"--accent-1").trim();
+    const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=/^#[0-9a-f]{6}$/i.test(color)?color:"#EEF1F6";
+  }
+  paintThemeShellV16(startupCacheV16.brand,startupCacheV16.store?.activeFestival||DEFAULT_FESTIVAL_V16);
+  </script>
   <!-- Dynamic Cute Festival Ambient Layer (auto-switches New Year / Songkran) -->
   <div id="festivalAmbientLayer" aria-hidden="true"></div>
   <!-- Mobile Drawer Overlay -->
@@ -112,15 +135,18 @@
 
         <div class="flex items-center gap-2 shrink-0">
           <!-- Real-time LIVE Clock Pill -->
-          <div id="liveClockPill" aria-label="เวลาปัจจุบัน" class="h-10 px-3 rounded-xl bg-white/55 border border-white/75 backdrop-blur-md shadow-sm inline-flex items-center gap-2 text-xs text-obsidian-900 shrink-0 select-none">
+          <div id="liveClockPill" aria-label="วันและเวลาปัจจุบัน" class="h-10 px-3 rounded-xl bg-white/55 border border-white/75 backdrop-blur-md shadow-sm inline-flex items-center gap-2 text-xs text-obsidian-900 shrink-0 select-none">
             <span class="relative flex h-2 w-2 shrink-0">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <span class="hidden xl:inline text-[10px] font-bold tracking-wider text-emerald-700 uppercase">LIVE</span>
-            <span id="liveClockDate" class="hidden md:inline font-medium text-slate-600 font-num whitespace-nowrap">--</span>
-            <span class="hidden md:inline text-slate-300">|</span>
-            <span id="liveClockTime" class="font-semibold font-num text-obsidian-900 tabular-nums whitespace-nowrap">--:--:--</span>
+            <span class="live-clock-values-v16">
+              <span id="liveClockDate" class="live-clock-short-v16 font-medium text-slate-600 font-num whitespace-nowrap">--</span>
+              <span id="liveClockDateFull" class="live-clock-full-v16 font-medium text-slate-600 font-num whitespace-nowrap">--</span>
+              <span class="live-clock-divider-v16 text-slate-300" aria-hidden="true">|</span>
+              <span id="liveClockTime" class="font-semibold font-num text-obsidian-900 tabular-nums whitespace-nowrap">--:--:--</span>
+            </span>
           </div>
 
           <!-- ICON-ONLY Guidance Button (NO visible label text) -->
