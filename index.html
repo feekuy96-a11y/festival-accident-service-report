@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="css/02-base.css" />
   <link rel="stylesheet" href="css/03-glass.css?v=20261230-silver" />
   <link rel="stylesheet" href="css/04-navigation.css?v=20261230-history" />
-  <link rel="stylesheet" href="css/05-timeline.css?v=20261230-archive-zero" />
-  <link rel="stylesheet" href="css/06-forms.css?v=20261230-archive-zero" />
+  <link rel="stylesheet" href="css/05-timeline.css?v=20261230-history-chevron" />
+  <link rel="stylesheet" href="css/06-forms.css?v=20261230-history-chevron" />
   <link rel="stylesheet" href="css/07-feedback.css" />
   <link rel="stylesheet" href="css/08-animations.css?v=20261230-fade1500" />
   <link rel="stylesheet" href="css/09-kpi-cards.css" />
@@ -162,11 +162,11 @@
       </div>
       <div class="px-4 lg:px-8 py-2">
         <div id="quickCampaignContext" class="grid grid-cols-2 gap-2 max-w-md w-full" role="group" aria-label="รอบเทศกาลที่แสดง">
-          <select id="quickCampaignSelect" aria-label="เลือกเทศกาล" class="input-field w-full min-w-0 input-field-compact h-10 px-3 py-1.5 text-xs font-semibold text-obsidian-900 cursor-pointer">
+          <span class="shared-chevron-select-v23"><select id="quickCampaignSelect" aria-label="เลือกเทศกาล" class="input-field w-full min-w-0 input-field-compact h-10 px-3 py-1.5 text-xs font-semibold text-obsidian-900 cursor-pointer">
             <option value="เทศกาลปีใหม่">เทศกาลปีใหม่</option>
             <option value="เทศกาลสงกรานต์">เทศกาลสงกรานต์</option>
-          </select>
-          <select id="quickYearSelect" aria-label="เลือกปี พ.ศ." class="input-field w-full min-w-0 input-field-compact h-10 px-2.5 py-1.5 text-xs font-semibold text-obsidian-900 font-num cursor-pointer"></select>
+          </select></span>
+          <span class="shared-chevron-select-v23"><select id="quickYearSelect" aria-label="เลือกปี พ.ศ." class="input-field w-full min-w-0 input-field-compact h-10 px-2.5 py-1.5 text-xs font-semibold text-obsidian-900 font-num cursor-pointer"></select></span>
         </div>
       </div>
     </header>
@@ -505,10 +505,10 @@
         <div id="exportControlsV5" class="card-surface rounded-3xl p-5 sm:p-6 space-y-4">
           <div id="exportFilenamePreview" hidden class="text-[15px] sm:text-[18px] font-semibold text-obsidian-900 leading-snug">—</div>
           <div class="grid grid-cols-2 gap-3">
-            <label class="block text-sm font-semibold text-obsidian-900">วันที่รายงาน
+            <label class="block text-sm font-semibold text-obsidian-900 shared-chevron-select-v23">วันที่รายงาน
               <select id="exportDayV5" class="input-field w-full px-3 text-sm" disabled></select>
             </label>
-            <label class="block text-sm font-semibold text-obsidian-900">รูปแบบไฟล์
+            <label class="block text-sm font-semibold text-obsidian-900 shared-chevron-select-v23">รูปแบบไฟล์
               <select id="exportFormatV5" class="input-field w-full px-3 text-sm">
                 <option value="pdf">PDF</option><option value="jpg" selected>JPG</option><option value="xlsx">Excel</option>
               </select>
@@ -777,7 +777,7 @@
   <script src="js/ui/festival.js"></script>
   <script src="js/ui/sync-ui.js?v=20261230-archive-zero"></script>
   <script src="js/ui/branding.js"></script>
-  <script src="js/ui/helpers.js?v=20261230-archive-zero"></script>
+  <script src="js/ui/helpers.js?v=20261230-history-chevron"></script>
   <script src="js/services/api.js"></script>
   <script src="js/services/sync.js?v=20261230-archive-zero"></script>
   <script src="js/features/backup-effects.js"></script>
