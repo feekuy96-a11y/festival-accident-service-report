@@ -520,10 +520,10 @@ function scheduledPollV4(mode="timer"){
  }
  _pollAttemptV4.set(id,now);void pullRemoteState(id);
 }
-function startSync() {
+function startSync({initialUIReady=false}={}) {
   if (!isApiEnabled()||_syncStartedV4) return;
   _syncStartedV4=true;_lastInteractionV4=Date.now();
-  hydrateCachedScopeV3();renderRemoteHoldV2();refreshWhenIdle();scheduledPollV4("reconnect");resumePendingScopesV3();flushSyncQueue();
+  if(!initialUIReady){hydrateCachedScopeV3();renderRemoteHoldV2();refreshWhenIdle();}scheduledPollV4("reconnect");resumePendingScopesV3();flushSyncQueue();
   document.addEventListener("pointerdown",noteSyncActivityV4,{passive:true});
   document.addEventListener("keydown",noteSyncActivityV4);
   document.addEventListener("input",noteSyncActivityV4);

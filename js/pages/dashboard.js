@@ -6,7 +6,7 @@ function renderDashboard() {
   const days = getDayList(c);
   const dayInfo = days[c.selectedDay];if(!dayInfo)return;
   const signature=JSON.stringify([campaignKey(store.activeFestival,store.activeYearBE),c.startDate,c.endDate,c.selectedDay,c.base,c.records,brand.theme,brand.autoFestivalTheme,brand.nyPalette,brand.skPalette]);
-  if(signature===lastDashboardRenderV3&&trendChartInstance&&unitChartInstance)return;lastDashboardRenderV3=signature;applyFestivalVibe(store.activeFestival);
+  if(signature===lastDashboardRenderV3&&trendChartInstance&&unitChartInstance)return;lastDashboardRenderV3=signature;
   const selected=[dayInfo],elapsed=days.slice(0,c.selectedDay+1),dailyMetric=k=>metricStatV3(c,selected,k),cumMetric=k=>metricStatV3(c,elapsed,k),unitMetric=(k,i)=>metricStatV3(c,elapsed,k,i),fmt=st=>st.known?st.sum.toLocaleString("en-US"):"—";
   const daily = computeDayTotals(c, dayInfo.iso);
   const cum = computeCumulative(c, days, c.selectedDay);

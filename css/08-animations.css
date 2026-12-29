@@ -11,18 +11,19 @@
   0% { transform: translateX(-120%) skewX(-18deg); }
   100% { transform: translateX(220%) skewX(-18deg); }
 }
-/* A narrow themed wave crosses the viewport from top to bottom on navigation. */
+/* Smooth content transition: a themed, curved veil reveals the page from its top. */
 @keyframes pageLiquidWave {
-  0% { clip-path:polygon(0 -16%,12% -14%,25% -11%,38% -10%,50% -12%,63% -15%,75% -16%,88% -14%,100% -11%,100% 0,88% 2%,75% 3%,63% 1%,50% -2%,38% -3%,25% -2%,12% 0,0 2%); opacity:.10; }
-  50% { clip-path:polygon(0 39%,12% 41%,25% 44%,38% 45%,50% 43%,63% 40%,75% 39%,88% 41%,100% 44%,100% 57%,88% 59%,75% 60%,63% 58%,50% 55%,38% 54%,25% 55%,12% 57%,0 59%); opacity:.55; }
-  100% { clip-path:polygon(0 101%,12% 103%,25% 106%,38% 107%,50% 105%,63% 102%,75% 101%,88% 103%,100% 106%,100% 120%,88% 122%,75% 123%,63% 121%,50% 118%,38% 117%,25% 118%,12% 120%,0 122%); opacity:0; }
+  0% { transform:translate3d(0,-5%,0); opacity:.48; }
+  35% { opacity:.42; }
+  78% { opacity:.16; }
+  100% { transform:translate3d(0,110%,0); opacity:0; }
 }
-@keyframes pageLiquidContent { from { opacity:.92; } to { opacity:1; } }
-.page-enter { animation:pageLiquidContent .28s ease-out; }
-#pageWaveOverlay { display:none; pointer-events:none; }
-@supports (clip-path:polygon(0 0,100% 0,100% 100%,0 100%)) {
-  #pageWaveOverlay { display:block; position:fixed; inset:0; z-index:35; pointer-events:none; background:linear-gradient(115deg,var(--accent-1,#DFC78B),var(--accent-2,#C9A24D)); animation:pageLiquidWave .28s cubic-bezier(.22,.72,.24,1) both; }
+@keyframes pageLiquidContent {
+  from { opacity:.88; transform:translate3d(0,5px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
 }
+.page-enter { animation:pageLiquidContent .5s cubic-bezier(.22,.65,.2,1); }
+#pageWaveOverlay { position:fixed; left:0; right:0; bottom:0; top:var(--page-wave-top,0px); z-index:35; pointer-events:none; background:linear-gradient(150deg,var(--accent-1,#DFC78B),var(--accent-2,#C9A24D)); clip-path:polygon(0 2%,6.25% 1.4%,12.5% 1%,18.75% 1.1%,25% 1.6%,31.25% 2.3%,37.5% 2.9%,43.75% 3.2%,50% 3.1%,56.25% 2.8%,62.5% 2.2%,68.75% 1.6%,75% 1.2%,81.25% 1.1%,87.5% 1.4%,93.75% 2%,100% 2.8%,100% 100%,0 100%); animation:pageLiquidWave .5s cubic-bezier(.22,.65,.2,1) both; }
 @media(prefers-reduced-motion:reduce){#pageWaveOverlay{display:none!important;animation:none!important;}}
 
 .ripple-host {

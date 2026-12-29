@@ -33,9 +33,9 @@ function initApp() {
 
 
   // Real-time LIVE clock in top header
+  const dateEl=document.getElementById("liveClockDate"),dateFullEl=document.getElementById("liveClockDateFull"),timeEl=document.getElementById("liveClockTime");
+  let clockLastDate="";
   function updateLiveClock() {
-    const dateEl = document.getElementById("liveClockDate");
-    const timeEl = document.getElementById("liveClockTime");
     if (!timeEl) return;
     const now = thaiNowParts();
     const dd = now.day;
@@ -44,7 +44,7 @@ function initApp() {
     const hh = now.hour;
     const mi = now.minute;
     const ss = now.second;
-    if (dateEl) dateEl.textContent = `${dd} ${mm} ${yy}`;
+    if(clockLastDate!==now.isoDate){clockLastDate=now.isoDate;if(dateEl)dateEl.textContent=`${dd} ${mm} ${yy}`;if(dateFullEl)dateFullEl.textContent=`${dd} ${mm} ${now.year+543}`;}
     timeEl.textContent = `${hh}:${mi}:${ss} น.`;
   }
   updateLiveClock();
@@ -310,8 +310,8 @@ function initApp() {
   });
 
   applyBrandUI();
-  hydrateCachedScopeV3();renderRemoteHoldV2();syncAllUI();
-  startSync();
+  hydrateCachedScopeV3();syncAllUI();
+  startSync({initialUIReady:true});
 }
 
 initApp();

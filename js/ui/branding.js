@@ -1,19 +1,15 @@
 // System Appearance & Branding Persistence (theme affects outer shell ONLY)
-const BRAND_KEY = "pattani_doh_brand_v1";
 const DEFAULT_BRAND = {
-  theme: "minimal",
-  autoFestivalTheme: true,
-  nyPalette: "ny_coral",
-  skPalette: "sk_aqua",
+  ...DEFAULT_THEME_V16,
   systemTitle: "",
   agencyName: "",
   logoDataUri: ""
 };
 function loadBrand() {
   try {
-    const raw = localStorage.getItem(BRAND_KEY);
-    if (raw) {
-      const parsed = { ...DEFAULT_BRAND, ...JSON.parse(raw) };
+    const cached = takeStartupJSONV16("brand",BRAND_KEY);
+    if (cached) {
+      const parsed = { ...DEFAULT_BRAND, ...cached };
       return parsed;
     }
   } catch (e) {}
@@ -27,9 +23,7 @@ function saveBrand() {
 }
 function applyBrandUI() {
   const autoFest = brand.autoFestivalTheme !== false;
-  if (autoFest) document.body.removeAttribute("data-theme");
-  else document.body.setAttribute("data-theme", brand.theme || "minimal");
-  document.body.classList.toggle("auto-festival-theme", autoFest);
+  paintThemeShellV16(brand,store.activeFestival);
   const tAuto = document.getElementById("toggleAutoFestivalTheme");
   if (tAuto) tAuto.checked = autoFest;
   const switchState = document.getElementById("festivalThemeSwitchState");

@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090D16" />
+  <meta name="theme-color" content="#EEF1F6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ระบบสรุปอุบัติเหตุและการใช้บริการช่วงเทศกาล — แขวงทางหลวงปัตตานี</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="css/01-fonts.css" />
   <link rel="stylesheet" href="css/02-base.css" />
   <link rel="stylesheet" href="css/03-glass.css" />
@@ -25,7 +26,29 @@
   <link rel="stylesheet" href="css/13-effects.css" />
   <link rel="stylesheet" href="css/00-tailwind.generated.css" />
 </head>
-<body data-theme="minimal" class="min-h-screen text-slate-900">
+<body data-festival="newyear" data-fest-palette="ny_coral" class="min-h-screen text-slate-900 auto-festival-theme">
+  <script>
+  // Theme/cache bootstrap before visible markup; reuse existing persisted values once.
+  const STORAGE_KEY="pattani_doh_festival_system_v2",BRAND_KEY="pattani_doh_brand_v1";
+  const DEFAULT_FESTIVAL_V16="เทศกาลปีใหม่",DEFAULT_THEME_V16={theme:"minimal",autoFestivalTheme:true,nyPalette:"ny_coral",skPalette:"sk_aqua"};
+  function readStartupJSONV16(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch(e){return null;}}
+  const startupCacheV16={store:readStartupJSONV16(STORAGE_KEY),brand:readStartupJSONV16(BRAND_KEY)};
+  function takeStartupJSONV16(slot,key){if(Object.hasOwn(startupCacheV16,slot)){const v=startupCacheV16[slot];delete startupCacheV16[slot];return v;}return readStartupJSONV16(key);}
+  let appliedThemeSignatureV16="";
+  function paintThemeShellV16(preferences,festival){
+    const p=preferences||DEFAULT_THEME_V16,auto=p.autoFestivalTheme!==false,mode=festival==="เทศกาลสงกรานต์"?"songkran":"newyear";
+    const manual=["minimal","obsidian","emerald","navy","rose"].includes(p.theme)?p.theme:DEFAULT_THEME_V16.theme;
+    const valid=mode==="songkran"?["sk_aqua","sk_mint","sk_sunset"]:["ny_coral","ny_candy","ny_gold"];
+    const chosen=mode==="songkran"?p.skPalette:p.nyPalette,palette=valid.includes(chosen)?chosen:valid[0];
+    const signature=[auto,mode,manual,palette].join("|");if(signature===appliedThemeSignatureV16)return;
+    appliedThemeSignatureV16=signature;
+    const body=document.body;body.classList.toggle("auto-festival-theme",auto);body.dataset.festival=mode;
+    if(auto){body.removeAttribute("data-theme");body.dataset.festPalette=palette;}else{body.dataset.theme=manual;body.removeAttribute("data-fest-palette");}
+    const color=getComputedStyle(body).getPropertyValue(!auto&&manual==="obsidian"?"--shell-1":"--accent-1").trim();
+    const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=/^#[0-9a-f]{6}$/i.test(color)?color:"#EEF1F6";
+  }
+  paintThemeShellV16(startupCacheV16.brand,startupCacheV16.store?.activeFestival||DEFAULT_FESTIVAL_V16);
+  </script>
   <!-- Dynamic Cute Festival Ambient Layer (auto-switches New Year / Songkran) -->
   <div id="festivalAmbientLayer" aria-hidden="true"></div>
   <!-- Mobile Drawer Overlay -->
@@ -112,15 +135,18 @@
 
         <div class="flex items-center gap-2 shrink-0">
           <!-- Real-time LIVE Clock Pill -->
-          <div id="liveClockPill" aria-label="เวลาปัจจุบัน" class="h-10 px-3 rounded-xl bg-white/55 border border-white/75 backdrop-blur-md shadow-sm inline-flex items-center gap-2 text-xs text-obsidian-900 shrink-0 select-none">
+          <div id="liveClockPill" aria-label="วันและเวลาปัจจุบัน" class="h-10 px-3 rounded-xl bg-white/55 border border-white/75 backdrop-blur-md shadow-sm inline-flex items-center gap-2 text-xs text-obsidian-900 shrink-0 select-none">
             <span class="relative flex h-2 w-2 shrink-0">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <span class="hidden xl:inline text-[10px] font-bold tracking-wider text-emerald-700 uppercase">LIVE</span>
-            <span id="liveClockDate" class="hidden md:inline font-medium text-slate-600 font-num whitespace-nowrap">--</span>
-            <span class="hidden md:inline text-slate-300">|</span>
-            <span id="liveClockTime" class="font-semibold font-num text-obsidian-900 tabular-nums whitespace-nowrap">--:--:--</span>
+            <span class="live-clock-values-v16">
+              <span id="liveClockDate" class="live-clock-short-v16 font-medium text-slate-600 font-num whitespace-nowrap">--</span>
+              <span id="liveClockDateFull" class="live-clock-full-v16 font-medium text-slate-600 font-num whitespace-nowrap">--</span>
+              <span class="live-clock-divider-v16 text-slate-300" aria-hidden="true">|</span>
+              <span id="liveClockTime" class="font-semibold font-num text-obsidian-900 tabular-nums whitespace-nowrap">--:--:--</span>
+            </span>
           </div>
 
           <!-- ICON-ONLY Guidance Button (NO visible label text) -->
@@ -654,25 +680,25 @@
       <div class="grid grid-cols-4 gap-1">
         <button type="button" data-page="dashboard" class="bottom-nav-item active flex flex-col items-center gap-1 py-0.5">
           <span class="bottom-icon-wrap w-11 h-7 rounded-full flex items-center justify-center transition">
-            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <svg class="bottom-nav-emoji-v16" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="nav3dChartPaper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dbe9fa"/></linearGradient><linearGradient id="nav3dChartBars" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#55e2bb"/><stop offset="1" stop-color="#0d997e"/></linearGradient></defs><rect x="3.5" y="5.5" width="25" height="24" rx="7" fill="#7293ba" opacity=".6"/><rect x="3" y="3" width="25" height="24" rx="7" fill="url(#nav3dChartPaper)" stroke="#ffffff" stroke-width="1.1"/><path d="M8 22h15" stroke="#b4c8dc" stroke-width="1.5" stroke-linecap="round"/><rect x="8" y="14" width="4" height="7" rx="1.5" fill="#f9b44d"/><rect x="14" y="10" width="4" height="11" rx="1.5" fill="url(#nav3dChartBars)"/><rect x="20" y="7" width="4" height="14" rx="1.5" fill="#9474ef"/><path d="M6 9Q7 5 12 5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
           </span>
           <span class="text-[10px] leading-none">ภาพรวม</span>
         </button>
         <button type="button" data-page="entry" class="bottom-nav-item flex flex-col items-center gap-1 py-0.5">
           <span class="bottom-icon-wrap w-11 h-7 rounded-full flex items-center justify-center transition">
-            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <svg class="bottom-nav-emoji-v16" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="nav3dNote" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f8db9b"/></linearGradient><linearGradient id="nav3dPencil" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffdd79"/><stop offset="1" stop-color="#f49a35"/></linearGradient></defs><rect x="5" y="4" width="22" height="25" rx="6" fill="#c58e45" opacity=".55"/><rect x="4" y="2.5" width="22" height="25" rx="6" fill="url(#nav3dNote)" stroke="#fff" stroke-width="1"/><path d="M9 9h12M9 13h9M9 17h7" stroke="#b8a071" stroke-width="1.7" stroke-linecap="round"/><g transform="rotate(38 22 17)"><rect x="19" y="6" width="7" height="17" rx="2.5" fill="url(#nav3dPencil)" stroke="#ed9c40" stroke-width=".6"/><rect x="19" y="5" width="7" height="4" rx="2" fill="#f28dbe"/><path d="M19 22h7l-3.5 6z" fill="#f9d4aa"/><path d="M21 25.5h3l-1.5 2.5z" fill="#6b543c"/><path d="M20.5 10v10" stroke="#fff4c6" stroke-width="1.2" stroke-linecap="round"/></g></svg>
           </span>
           <span class="text-[10px] leading-none">บันทึก</span>
         </button>
         <button type="button" data-page="export" class="bottom-nav-item flex flex-col items-center gap-1 py-0.5">
           <span class="bottom-icon-wrap w-11 h-7 rounded-full flex items-center justify-center transition">
-            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+            <svg class="bottom-nav-emoji-v16" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="nav3dExportTray" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8bcdff"/><stop offset="1" stop-color="#4a86d8"/></linearGradient><linearGradient id="nav3dExportArrow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#84f0cf"/><stop offset="1" stop-color="#12ae93"/></linearGradient></defs><rect x="3" y="18" width="26" height="12" rx="5" fill="#477dba" opacity=".65"/><rect x="3" y="16.5" width="26" height="12" rx="5" fill="url(#nav3dExportTray)" stroke="#d3edff" stroke-width="1"/><path d="M4.5 20h8l2 2h3l2-2h8" fill="none" stroke="#e5f4ff" stroke-width="1.4" stroke-linecap="round"/><rect x="8" y="3" width="16" height="19" rx="4" fill="#fff" stroke="#dbe8fc" stroke-width=".8"/><path d="M12 7h8M12 10h6" stroke="#9ab6d4" stroke-width="1.4" stroke-linecap="round"/><path d="M14 12h4v5h3l-5 5-5-5h3z" fill="url(#nav3dExportArrow)" stroke="#0c9d85" stroke-width=".5"/></svg>
           </span>
           <span class="text-[10px] leading-none">ส่งออก</span>
         </button>
         <button type="button" data-page="settings" class="bottom-nav-item flex flex-col items-center gap-1 py-0.5">
           <span class="bottom-icon-wrap w-11 h-7 rounded-full flex items-center justify-center transition">
-            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg class="bottom-nav-emoji-v16" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="nav3dGear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d4c5ff"/><stop offset=".55" stop-color="#a58aef"/><stop offset="1" stop-color="#7553c5"/></linearGradient><path id="nav3dGearPath" d="M13 2h6l1 4 3 1.5 4-1 3 5-3 3v3l3 3-3 5-4-1-3 1.5-1 4h-6l-1-4-3-1.5-4 1-3-5 3-3v-3l-3-3 3-5 4 1 3-1.5z"/></defs><use href="#nav3dGearPath" transform="translate(0 1.3)" fill="#6e56a5" opacity=".65"/><use href="#nav3dGearPath" fill="url(#nav3dGear)" stroke="#e9dfff" stroke-width=".9" stroke-linejoin="round"/><circle cx="16" cy="16" r="6" fill="#5a448d"/><circle cx="16" cy="16" r="4.9" fill="#e8ddff"/><path d="M10 7q4-3 8-2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
           </span>
           <span class="text-[10px] leading-none">ตั้งค่า</span>
         </button>

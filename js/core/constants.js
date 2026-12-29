@@ -15,7 +15,6 @@ const UNITS = [
   "หมวดทางหลวงยะรัง"
 ];
 const YEARS_BE = [2569, 2570, 2571, 2572, 2573, 2574, 2575];
-const STORAGE_KEY = "pattani_doh_festival_system_v2";
 const MAX_DAYS = 31;
 
 // Official DOH Report Colors (strictly preserved for Excel/Canvas/PDF/JPG)

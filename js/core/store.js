@@ -38,9 +38,8 @@ function createEmptyCampaign(festival,yearBE){
 function isGeneratedMockConfigV3(c,id){const cut=id.lastIndexOf('_'),d=getDefaultDates(id.slice(0,cut),Number(id.slice(cut+1)));return !c.configUpdatedAt&&!c.configRevision&&c.startDate===d.start&&c.endDate===d.end&&['staff','center','toilet','truck'].every((k,i)=>String(c.base?.[k])===String([55,1,5,8][i]));}
 function loadStore() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
+    const parsed = takeStartupJSONV16("store",STORAGE_KEY);
+    if (parsed) {
       if (parsed && parsed.campaigns && parsed.activeFestival && parsed.activeYearBE) {
         for(const [id,camp] of Object.entries(parsed.campaigns)){if(camp&&isGeneratedMockConfigV3(camp,id)){camp.startDate="";camp.endDate="";camp.base={staff:"",center:"",toilet:"",truck:""};camp.selectedDay=0;}}
         return parsed;

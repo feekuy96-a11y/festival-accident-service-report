@@ -34,7 +34,7 @@ function switchPage(page) {
   }
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("mobileOverlay").classList.add("hidden");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if(changed)window.scrollTo({top:0,behavior:"instant"});
 
   syncAllUI();
 }
@@ -44,9 +44,11 @@ function playPageWave() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const wave=document.createElement("div");
   wave.id="pageWaveOverlay";wave.setAttribute("aria-hidden","true");
+  const header=document.querySelector("header.glass-header");
+  if(header)wave.style.setProperty("--page-wave-top",Math.max(0,Math.round(header.getBoundingClientRect().bottom))+"px");
   document.body.appendChild(wave);
   wave.addEventListener("animationend",()=>wave.remove(),{once:true});
-  setTimeout(()=>wave.remove(),360);
+  setTimeout(()=>wave.remove(),650);
 }
 
 // Guided tour: targets existing page controls; never clicks or changes data.

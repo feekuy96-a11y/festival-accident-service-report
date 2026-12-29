@@ -38,7 +38,7 @@
   color: #64748B;
   transition: color 0.18s ease, transform 0.14s ease;
 }
-.bottom-nav-item:active { transform: scale(0.93); }
+.bottom-nav-item:active { transform: scale(0.98); }
 .bottom-nav-item.active {
   color: #090D16;
   font-weight: 600;
@@ -88,13 +88,20 @@ button:not(.nav-item):not(.bottom-nav-item)>svg:not(.entry-section-icon-v6){flex
 #btnClearDay.entry-clear-link-v7:disabled{opacity:.45;}
 @media(min-width:640px){.entry-primary-actions-v7{width:300px;flex:0 0 300px;}}
 
-/* Mobile tab Emoji Bounce: preserve existing icons, labels and navigation. */
+/* Mobile-only native emoji and a soft, damped bounce on the selected tab. */
+.bottom-nav-emoji-v16 { display:inline-block; width:26px; height:26px; flex:none; transform-origin:50% 70%; filter:drop-shadow(0 2px 1px rgba(15,23,42,.20)); }
 @keyframes bottom-icon-emoji-bounce {
-  0%,100% { transform: translateY(0) scale(1); }
-  30% { transform: translateY(-5px) scale(1.10,.94); }
-  55% { transform: translateY(1px) scale(.98,1.05); }
-  78% { transform: translateY(-2px) scale(1.03,1); }
+  0%,100% { transform:translateY(0) scale(1); }
+  30% { transform:translateY(-4px) scale(1.08); }
+  60% { transform:translateY(0.5px) scale(.98); }
+  80% { transform:translateY(-1px) scale(1.02); }
 }
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  .bottom-nav-item.active .bottom-icon-wrap > svg { animation: bottom-icon-emoji-bounce .42s cubic-bezier(.22,1,.36,1); transform-origin: center; }
+@media(max-width:1023px) and (prefers-reduced-motion:no-preference){
+ .bottom-nav-item.active .bottom-icon-wrap > .bottom-nav-emoji-v16{animation:bottom-icon-emoji-bounce .55s cubic-bezier(.22,.65,.2,1);}
 }
+/* Thai LIVE date remains legible at phone widths without pushing header title. */
+.live-clock-values-v16{display:flex;flex-direction:column;line-height:1.15;align-items:center;justify-content:center;gap:2px;}
+.live-clock-short-v16{display:inline;font-size:10px;}
+.live-clock-full-v16,.live-clock-divider-v16{display:none;}
+@media(min-width:768px){.live-clock-values-v16{flex-direction:row;gap:7px;}.live-clock-short-v16{display:none;}.live-clock-full-v16,.live-clock-divider-v16{display:inline;}}
+@media(max-width:767px){#liveClockPill{padding-inline:8px;gap:5px;}#liveClockTime{font-size:11px;}}
