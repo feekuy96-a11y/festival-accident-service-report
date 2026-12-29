@@ -30,12 +30,23 @@ function switchPage(page) {
   if (changed && !document.getElementById("helpModal")?.classList.contains("open")) {
     void activeSec.offsetWidth;
     activeSec.classList.add("page-enter");
+    playPageWave();
   }
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("mobileOverlay").classList.add("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
 
   syncAllUI();
+}
+
+function playPageWave() {
+  document.getElementById("pageWaveOverlay")?.remove();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const wave=document.createElement("div");
+  wave.id="pageWaveOverlay";wave.setAttribute("aria-hidden","true");
+  document.body.appendChild(wave);
+  wave.addEventListener("animationend",()=>wave.remove(),{once:true});
+  setTimeout(()=>wave.remove(),360);
 }
 
 // Guided tour: targets existing page controls; never clicks or changes data.
