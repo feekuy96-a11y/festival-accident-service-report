@@ -86,8 +86,9 @@
 }
 
 /* Entry section navigator: native buttons, theme shell, no field/Draft reconstruction. */
-.entry-sections-nav-v6 {position:sticky;top:var(--entry-header-offset,112px);z-index:20;min-width:0;background:rgba(255,255,255,.94);border:1px solid var(--accent-border);border-radius:1rem;padding:.375rem;box-shadow:0 4px 14px rgba(9,13,22,.09)}
-.entry-sections-strip-v6 {display:flex;gap:.375rem;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--accent-2) transparent;overscroll-behavior-inline:contain}
+.entry-sections-nav-v6 {position:sticky;top:var(--entry-header-offset,112px);z-index:20;min-width:0;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.entry-sections-strip-v6 {display:flex;gap:.375rem;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-inline:contain;padding:3px 2px 6px}
+.entry-sections-strip-v6::-webkit-scrollbar {display:none}
 .entry-section-button-v6 {display:inline-flex;align-items:center;justify-content:center;gap:.375rem;flex:0 0 auto;min-height:44px;border:1px solid var(--accent-border);border-radius:.75rem;padding:.4rem .65rem;white-space:nowrap;font-size:.75rem;font-weight:600;color:#334155;background:#fff}
 .entry-section-button-v6[aria-pressed="true"] {color:#fff;background:linear-gradient(140deg,var(--shell-1),var(--shell-2));border-color:var(--accent-2)}
 .entry-section-button-v6:focus-visible {outline:2px solid var(--accent-2);outline-offset:1px}
