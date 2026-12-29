@@ -8,10 +8,13 @@ function syncAllUI(){
   document.getElementById("startDateInput").value=c.startDate;document.getElementById("endDateInput").value=c.endDate;
   document.getElementById("totalDaysBadge").textContent=days.length?"รวม "+days.length+" วัน":"—";
   for(const [id,k] of [["baseStaff","staff"],["baseCenter","center"],["baseToilet","toilet"],["baseTruck","truck"]])document.getElementById(id).value=c.base[k];
+  for(const id of ["startDateInput","endDateInput","baseStaff","baseCenter","baseToilet","baseTruck","btnApplyDefaultDates"])document.getElementById(id).disabled=isApiEnabled()&&recoveryBlockedV3(activeCampaignIdV3());
  }else if(currentPage==="entry"){
-  const canEdit=!!dayInfo&&(!isApiEnabled()||_scopeStatusV2.get(activeCampaignIdV3())?.verified===true);
+  const canNavigate=!!dayInfo&&(!isApiEnabled()||_scopeStatusV2.get(activeCampaignIdV3())?.verified===true);
+  const canEdit=canNavigate&&(!isApiEnabled()||!recoveryBlockedV3(activeCampaignIdV3(),dayInfo.iso));
   for(const el of document.querySelectorAll("#accidentInputBody input,#accidentInputBodyMobile input,#page-entry input"))el.disabled=!canEdit;
-  for(const id of ["btnConfirmEmptyDay","btnClearDay","btnPrevDay","btnNextDay"])document.getElementById(id).disabled=!canEdit;
+  for(const id of ["btnConfirmEmptyDay","btnClearDay"])document.getElementById(id).disabled=!canEdit;
+  for(const id of ["btnPrevDay","btnNextDay"])document.getElementById(id).disabled=!canNavigate;
   if(!dayInfo){document.getElementById("entryDateHeading").textContent="ยังไม่ได้กำหนดช่วงวัน";document.getElementById("entryDayPills").textContent="";document.getElementById("entryDayAccTotalBadge").textContent="—";document.getElementById("entryProgressBadge").textContent="—";for(const el of document.querySelectorAll("#accidentInputBody input,#accidentInputBodyMobile input,#page-entry input"))el.value="";validateAccidentRows(emptyDay());}
   else{
    document.getElementById("entryDateHeading").textContent=dayInfo.label+" • "+dayInfo.full;renderDayPills("entryDayPills",c,days);updatePrevNextButtons(c,days);
