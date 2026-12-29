@@ -252,9 +252,8 @@ function initApp() {
   // Exports (with busy lock & spinner)
   document.getElementById("exportDayV5").addEventListener("change",e=>selectExportDayV5(e.target.value));
   document.getElementById("exportFormatV5").addEventListener("change",refreshExportPreviewV5);
-  document.getElementById("btnPreviewReportV5").addEventListener("click",openExportPreviewV5);
   document.getElementById("btnDownloadReportV5").addEventListener("click",downloadExportPreviewV5);
-  document.getElementById("btnCancelPreviewV5").addEventListener("click",cancelExportPreviewV5);
+  document.getElementById("btnShareReportV25").addEventListener("click",openReportShareV25);
 
   // System Appearance / Branding / 4-Theme Listeners
   document.getElementById("setSystemTitle").addEventListener("input", (e) => {

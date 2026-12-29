@@ -11,10 +11,9 @@ function exportJpg(scope) {
   } catch (err) { showToast("เกิดข้อผิดพลาดในการสร้าง JPG"); }
 }
 
-function exportPdf(scope) {
-  if (typeof window.jspdf === "undefined") { showToast("ไม่สามารถโหลด jsPDF ได้"); return; }
-  const c=committedCampaignV3(), days = getDayList(c);
-  try {
+function buildReportPdfV26() {
+  if (typeof window.jspdf === "undefined") throw Error("pdf_unavailable");
+  const c=committedCampaignV3(),days=getDayList(c);
     const canvas = renderReportCanvas();
     const imgData = canvas.toDataURL("image/jpeg", 0.96);
     const { jsPDF } = window.jspdf;
@@ -25,6 +24,12 @@ function exportPdf(scope) {
     const rW = canvas.width * ratio, rH = canvas.height * ratio;
     pdf.addImage(imgData, "JPEG", (pageW - rW) / 2, (pageH - rH) / 2, rW, rH);
     const fname = getBaseFileName(days[c.selectedDay]) + ".pdf";
+    return {pdf,fname};
+}
+function exportPdf(scope) {
+  if (typeof window.jspdf === "undefined") { showToast("ไม่สามารถโหลด jsPDF ได้"); return; }
+  try {
+    const {pdf,fname}=buildReportPdfV26();
     pdf.save(fname);
     showToast("ดาวน์โหลด PDF เรียบร้อย");
     logExport("pdf",fname,pdf.output("datauristring"),scope.campaignId);
