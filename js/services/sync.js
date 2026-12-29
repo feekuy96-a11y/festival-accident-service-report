@@ -35,6 +35,7 @@ function campaignScopeV2(){
  const id=campaignKey(store.activeFestival,store.activeYearBE),state=_scopeStatusV2.get(id);
  if(!state?.verified)return {blocked:true,message:"กำลังยืนยันข้อมูลรอบนี้"};
  if(state.held.length||state.unassigned)return {blocked:true,message:"มีข้อมูลรอตรวจสอบ "+state.held.length+" วัน"+(state.unassigned?" / มีรายการที่ยังไม่ระบุวัน":"")+". ไม่ถือว่าเป็นศูนย์; รายงานและส่งออกถูกระงับ"};
+ if(navigator.onLine===false)return {blocked:true,cached:true,message:"โหมดออฟไลน์ • เก็บร่างในเครื่อง รอออนไลน์เพื่อยืนยันข้อมูล"};
  if(state.cached)return {blocked:true,cached:true,message:state.offline?"แสดงข้อมูลที่ยืนยันครั้งล่าสุด (ยังเชื่อมต่อไม่ได้)":"แสดงข้อมูลที่ยืนยันครั้งล่าสุด กำลังอัปเดต"};
  if(!state.hasConfig)return {blocked:true,message:"ยังไม่มีการตั้งค่ารอบนี้ กรุณาระบุช่วงวันและข้อมูลพื้นฐานก่อนบันทึก"};
  return {blocked:false,message:""};
@@ -273,6 +274,7 @@ function enqueueDaySync(campaignId, iso, rec) {
 }
 function dailyQueueDataV4(id,iso,rec){return {campaignId:id,reportDate:iso,units:UNITS,record:JSON.parse(JSON.stringify({confirmedEmpty:rec.confirmedEmpty,svc:rec.svc,acc:rec.acc,updatedAt:rec.updatedAt}))};}
 function submitDailyDraftV4(id,iso,rec){
+ if(isApiEnabled()&&navigator.onLine===false)return false;
  if(id!==activeCampaignIdV3()||getDayList(getActiveCampaign())[getActiveCampaign().selectedDay]?.iso!==iso)return false;
  const key='day:'+id+':'+iso,meta=beginDailyDraftV4(id,iso,rec);if(!touchDailyDraftV4(rec))return false;
  if(!isApiEnabled()){rec.syncSourceUpdatedAt=rec.updatedAt;delete rec._dailyDraftV4;persistDailyDraftV4();refreshDailyConfirmV4();renderDayPills('entryDayPills',getActiveCampaign(),getDayList(getActiveCampaign()));return true;}
@@ -283,6 +285,12 @@ function submitDailyDraftV4(id,iso,rec){
  q[key]=job;if(!writeQueue(q)){_syncErrorsV3.set(key,'local_storage_failed');renderSyncStatusV3();return false;}
  rec._dailyDraftV4={...meta,dirty:false,submittedStamp:job.stamp};persistDailyDraftV4();_syncErrorsV3.delete(key);renderSyncStatusV3();
  if(job.held){pullRemoteState(id);return true;}scheduleQueueV3(0);return true;
+}
+function retryConfirmedDailyV15(id,iso){
+ if(!isApiEnabled()||navigator.onLine===false||_syncInFlight||id!==activeCampaignIdV3()||getDayList(getActiveCampaign())[getActiveCampaign().selectedDay]?.iso!==iso)return false;
+ const key="day:"+id+":"+iso,q=readQueue(),job=q[key];
+ if(!job||job.action!=="upsertDay"||job.dailyConfirmV4!==true||job.held||heldForKeyV3(key,q).length||!_syncErrorsV3.has(key))return false;
+ startDailySaveProgressV12(id,iso);_syncErrorsV3.delete(key);renderSyncStatusV3();scheduleQueueV3(0);return true;
 }
 function archiveUnsubmittedDailyAfterConflictV4(q,key,item){if(item.action!=='upsertDay')return;const d=item.data,r=store.campaigns[d.campaignId]?.records[d.reportDate],m=r?._dailyDraftV4;if(!m?.dirty||m.baseStamp!==item.stamp)return;const newer={action:'upsertDay',data:dailyQueueDataV4(d.campaignId,d.reportDate,r),stamp:recoveryStampV3(q),expectedRevision:null,origin:'explicit-edit-v3',held:'revision_unknown',dailyConfirmV4:true,draftToken:m.token};recoveryArchiveV3(q,key,newer);}
 
@@ -342,7 +350,7 @@ function markSyncedV2(key,item,revision){
  if(item.action==="saveLogo"&&brand.logoUpdatedAt===d.updatedAt){brand.logoRevision=revision;brand.logoSyncSource=d.updatedAt;try{localStorage.setItem(BRAND_KEY,JSON.stringify(brand))}catch(e){}}
 }
 async function flushSyncQueue(){
- if(_syncInFlight||!isApiEnabled())return;_syncInFlight=true;
+ if(_syncInFlight||!isApiEnabled()||navigator.onLine===false)return;_syncInFlight=true;
  try{for(;;){
   const q=readQueue(),key=Object.keys(q).find(k=>!q[k].held&&["explicit-edit-v2","explicit-edit-v3","explicit-config-v3"].includes(q[k].origin)&&q[k].action!=="resetCampaign"&&typeof q[k].expectedRevision==="string"&&q[k].data);
   if(!key){let changed=false;for(const k of Object.keys(q)){if(!q[k].held&&!["explicit-edit-v2","explicit-edit-v3","explicit-config-v3"].includes(q[k].origin)){q[k].held="legacy_queue_review";changed=true;}}if(changed)writeQueue(q);break;}
@@ -438,7 +446,7 @@ function resolveFreshGenericV3(id){const q=readQueue();let changed=false;for(con
 function resumePendingScopesV3(){for(const [key,item] of Object.entries(readQueue()))if(!item.held&&typeof item.expectedRevision!=="string"&&["explicit-config-v3","explicit-edit-v3"].includes(item.origin)){const id=item.data?.campaignId||(key.startsWith("config:")?key.slice(7):activeCampaignIdV3());if(id)pullRemoteState(id);}}
 let _pullingIdV3=null;const _pullRequestedV3=new Set();
 async function pullRemoteState(target){
- if(!isApiEnabled())return;const id=typeof target==="string"?target:activeCampaignIdV3();
+ if(!isApiEnabled()||navigator.onLine===false)return;const id=typeof target==="string"?target:activeCampaignIdV3();
  if(_pullingIdV3===id)return;if(_pullingIdV3){_pullRequestedV3.add(id);return;}
  _pullingIdV3=id;_pullRequestedV3.delete(id);const oldScope=_scopeStatusV2.get(id);if(oldScope?.verified)oldScope.updating=true;const mutationEpoch=_scopeMutationEpochV3.get(id)||0,globalEpoch=_globalMutationEpochV3;renderSyncStatusV3();
  try{
@@ -446,7 +454,7 @@ async function pullRemoteState(target){
   if((_scopeMutationEpochV3.get(id)||0)!==mutationEpoch){_pullRequestedV3.add(id);return;}
   const before=JSON.stringify(store.campaigns);rememberRemote(id,state,false,globalEpoch===_globalMutationEpochV3);saveScopeCacheV3(id,state);
   resolvePendingConfigV3(id,state.campaigns[id]);resolveFreshGenericV3(id);mergeRemoteCampaign(id,state.campaigns[id]);getActiveCampaign();saveStore();
-  if(id===activeCampaignIdV3()){renderRemoteHoldV2();if(JSON.stringify(store.campaigns)!==before)refreshWhenIdle();}
+  if(id===activeCampaignIdV3()){renderRemoteHoldV2();if(JSON.stringify(store.campaigns)!==before||!oldScope?.verified||oldScope.cached||oldScope.offline)refreshWhenIdle();}
   if(id===activeCampaignIdV3()&&globalEpoch===_globalMutationEpochV3)mergeRemoteBrand(state,globalEpoch).catch(()=>{});flushSyncQueue();renderSyncStatusV3();
  }catch(e){const existing=_scopeStatusV2.get(id);_scopeStatusV2.set(id,existing?.verified?{...existing,cached:true,offline:true}:{verified:false});if(id===activeCampaignIdV3())renderRemoteHoldV2();console.warn("pull failed",e);}
  finally{_pullingIdV3=null;if(typeof notifyCampaignPullDoneV4==="function")notifyCampaignPullDoneV4(id,mutationEpoch,globalEpoch);const next=_pullRequestedV3.values().next().value;if(next)setTimeout(()=>pullRemoteState(next),0);}
@@ -498,7 +506,7 @@ async function ensureFreshCampaignV4(id,options={}){
 }
 function noteSyncActivityV4(event){if(event?.isTrusted!==false)_lastInteractionV4=Date.now();}
 function scheduledPollV4(mode="timer"){
- if(!isApiEnabled()||(mode!=="reconnect"&&document.hidden))return;
+ if(!isApiEnabled()||navigator.onLine===false||(mode!=="reconnect"&&document.hidden))return;
  const id=activeCampaignIdV3(),now=Date.now(),scope=_scopeStatusV2.get(id);
  if(_pullingIdV3===id)return;
  const pending=_syncInFlight||Object.values(readQueue()).some(q=>!q.held);
@@ -519,7 +527,8 @@ function startSync() {
   document.addEventListener("pointerdown",noteSyncActivityV4,{passive:true});
   document.addEventListener("keydown",noteSyncActivityV4);
   document.addEventListener("input",noteSyncActivityV4);
-  window.addEventListener("online", ()=>{scheduledPollV4("reconnect");resumePendingScopesV3();flushSyncQueue();});
+  window.addEventListener("offline",()=>{const id=activeCampaignIdV3(),scope=_scopeStatusV2.get(id);if(scope?.verified)_scopeStatusV2.set(id,{...scope,cached:true,offline:true,updating:false});_freshProofV4.delete(id);renderRemoteHoldV2();});
+  window.addEventListener("online", ()=>{renderRemoteHoldV2();scheduledPollV4("reconnect");resumePendingScopesV3();flushSyncQueue();});
   document.addEventListener("visibilitychange", () => { if (!document.hidden) scheduledPollV4("visibility"); });
   // Local scheduling check is cheap; only due full reads hit the API. Queue maintenance retains its original 60s cadence.
   setInterval(() => scheduledPollV4("timer"),15000);
