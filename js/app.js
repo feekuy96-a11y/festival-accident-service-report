@@ -203,7 +203,7 @@ function initApp() {
     const c=getActiveCampaign(),d=getDayList(c)[c.selectedDay],id=activeCampaignIdV3();if(!d||document.getElementById('btnConfirmEmptyDay').disabled)return;
     const r=ensureRecord(c,d.iso),hadSaved=hasDayData(c,d.iso),hasData=dailyNumericPresentV4(r);
     beginDailyDraftV4(id,d.iso,r);r.confirmedEmpty=!hadSaved&&!hasData;
-    if(submitDailyDraftV4(id,d.iso,r)){refreshDailyConfirmV4();renderRemoteHoldV2();}
+    if(submitDailyDraftV4(id,d.iso,r)){startDailySaveProgressV12(id,d.iso);refreshDailyConfirmV4();renderRemoteHoldV2();}
   });
 
   // Confirm Modal buttons
