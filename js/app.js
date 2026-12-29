@@ -202,6 +202,8 @@ function initApp() {
   // Explicit per-day submission. Empty untouched means explicit no-data confirmation.
   document.getElementById("btnConfirmEmptyDay").addEventListener("click",()=>{
     const c=getActiveCampaign(),d=getDayList(c)[c.selectedDay],id=activeCampaignIdV3();if(!d||document.getElementById('btnConfirmEmptyDay').disabled)return;
+    if(isApiEnabled()&&navigator.onLine===false)return;
+    if(retryConfirmedDailyV15(id,d.iso))return;
     const r=ensureRecord(c,d.iso),hadSaved=hasDayData(c,d.iso),hasData=dailyNumericPresentV4(r);
     beginDailyDraftV4(id,d.iso,r);r.confirmedEmpty=!hadSaved&&!hasData;
     if(submitDailyDraftV4(id,d.iso,r)){startDailySaveProgressV12(id,d.iso);refreshDailyConfirmV4();renderRemoteHoldV2();}
@@ -224,6 +226,7 @@ function initApp() {
     const receipt=JSON.stringify(c.records[d.iso]||null);
     openConfirmModal("ล้างข้อมูลประจำวัน", `ต้องการล้างตัวเลขและยกเลิกสถานะยืนยันของ ${d.label} (${d.short}) ใช่หรือไม่?`, "ล้างข้อมูล", () => {
       if(activeCampaignIdV3()!==campaignId||getActiveCampaign()!==c||getDayList(c)[c.selectedDay]?.iso!==d.iso||JSON.stringify(c.records[d.iso]||null)!==receipt)return;
+      if(isApiEnabled()&&navigator.onLine===false){showToast("รอออนไลน์ก่อนล้างข้อมูล");return;}
       const old=ensureRecord(c,d.iso),meta=beginDailyDraftV4(campaignId,d.iso,old);c.records[d.iso]={...emptyDay(),updatedAt:old.updatedAt,_dailyDraftV4:{...meta}};
       if(submitDailyDraftV4(campaignId,d.iso,c.records[d.iso]))syncAllUI();
     });
