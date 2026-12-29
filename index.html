@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="css/02-base.css" />
   <link rel="stylesheet" href="css/03-glass.css?v=20261230-silver" />
   <link rel="stylesheet" href="css/04-navigation.css?v=20261230-history" />
-  <link rel="stylesheet" href="css/05-timeline.css?v=20261230-history-clean" />
-  <link rel="stylesheet" href="css/06-forms.css?v=20261230-brand-row" />
+  <link rel="stylesheet" href="css/05-timeline.css?v=20261230-archive-zero" />
+  <link rel="stylesheet" href="css/06-forms.css?v=20261230-archive-zero" />
   <link rel="stylesheet" href="css/07-feedback.css" />
   <link rel="stylesheet" href="css/08-animations.css?v=20261230-fade1500" />
   <link rel="stylesheet" href="css/09-kpi-cards.css" />
@@ -428,31 +428,31 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11.5px] font-medium text-slate-600 mb-1.5" for="svcCenterUser">ผู้ใช้ศูนย์ฯ</label>
-                <input id="svcCenterUser" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field w-full px-3 text-sm text-right font-num" />
+                <input id="svcCenterUser" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
               </div>
               <div>
                 <label class="block text-[11.5px] font-medium text-slate-600 mb-1.5" for="svcToiletUser">ผู้ใช้ห้องน้ำ</label>
-                <input id="svcToiletUser" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field w-full px-3 text-sm text-right font-num" />
+                <input id="svcToiletUser" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
               </div>
               <div>
                 <label class="block text-[11.5px] font-medium text-slate-600 mb-1.5" for="svcRestCount">จุดพักรถ</label>
-                <input id="svcRestCount" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field w-full px-3 text-sm text-right font-num" />
+                <input id="svcRestCount" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
               </div>
               <div>
                 <label class="block text-[11.5px] font-medium text-slate-600 mb-1.5" for="svcRestUser">ผู้ใช้พักรถ</label>
-                <input id="svcRestUser" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field w-full px-3 text-sm text-right font-num" />
+                <input id="svcRestUser" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
               </div>
               <div>
                 <label class="block text-[11.5px] font-medium text-slate-600 mb-1.5" for="svcAllCount">บริการทั่วไทย</label>
-                <input id="svcAllCount" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field w-full px-3 text-sm text-right font-num" />
+                <input id="svcAllCount" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
               </div>
               <div>
                 <label class="block text-[11.5px] font-medium text-slate-600 mb-1.5" for="svcAllUser">ผู้ใช้ทั่วไทย</label>
-                <input id="svcAllUser" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field w-full px-3 text-sm text-right font-num" />
+                <input id="svcAllUser" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
               </div>
               <div class="col-span-2">
                 <label class="block text-[11.5px] font-medium text-slate-600 mb-1.5" for="svcTruckHelp">รถช่วยเหลือฉุกเฉิน</label>
-                <input id="svcTruckHelp" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field w-full px-3 text-sm text-right font-num" />
+                <input id="svcTruckHelp" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
               </div>
             </div>
           </div>
@@ -540,14 +540,8 @@
         <div id="historyContentV20" class="space-y-5 lg:space-y-6" hidden>
           <div class="card-surface rounded-3xl p-4 sm:p-5 history-archive-overview-v21">
             <div class="history-archive-heading-v21">
-              <div class="min-w-0"><h2 id="historyCampaignTitleV20" class="text-lg sm:text-xl font-semibold text-obsidian-900">—</h2><p id="historyDateRangeV20" class="mt-1 text-xs text-slate-600">—</p></div>
+              <div class="history-title-wrap-v22 min-w-0"><svg id="historyCalendarV22" class="history-calendar-v22" viewBox="0 0 32 32" aria-hidden="true"></svg><div class="min-w-0"><h2 id="historyCampaignTitleV20" class="text-lg sm:text-xl font-semibold text-obsidian-900">—</h2><p id="historyDateRangeV20" class="mt-1 text-xs text-slate-600">—</p></div></div>
               <span id="historyCycleCountV20" class="history-confirm-pill-v21 font-semibold font-num">—</span>
-            </div>
-            <div id="historyArchiveMetricsV21" class="history-archive-metrics-v21">
-              <div><span>อุบัติเหตุ</span><strong class="font-num" id="historyKpiAccCum">—</strong><small>ครั้ง</small></div>
-              <div><span>เสียชีวิต</span><strong class="font-num" id="historyKpiDeadCum">—</strong><small>ราย</small></div>
-              <div><span>บาดเจ็บ</span><strong class="font-num" id="historyKpiHurtCum">—</strong><small>ราย</small></div>
-              <div><span>ผู้รับบริการ</span><strong class="font-num" id="historyKpiSvcCum">—</strong><small>ครั้ง/ราย</small></div>
             </div>
             <div id="historyDayPillsV20" class="flex items-start overflow-x-auto timeline-scroll pt-2 pb-0.5 px-1"></div>
           </div>
@@ -593,19 +587,19 @@
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-[11.5px] text-slate-600 mb-1.5" for="baseStaff">เจ้าหน้าที่</label>
-                  <input id="baseStaff" type="number" inputmode="numeric" min="0" class="input-field w-full px-3 text-sm text-right font-num" />
+                  <input id="baseStaff" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
                 </div>
                 <div>
                   <label class="block text-[11.5px] text-slate-600 mb-1.5" for="baseCenter">ศูนย์ฯ</label>
-                  <input id="baseCenter" type="number" inputmode="numeric" min="0" class="input-field w-full px-3 text-sm text-right font-num" />
+                  <input id="baseCenter" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
                 </div>
                 <div>
                   <label class="block text-[11.5px] text-slate-600 mb-1.5" for="baseToilet">ห้องน้ำ</label>
-                  <input id="baseToilet" type="number" inputmode="numeric" min="0" class="input-field w-full px-3 text-sm text-right font-num" />
+                  <input id="baseToilet" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
                 </div>
                 <div>
                   <label class="block text-[11.5px] text-slate-600 mb-1.5" for="baseTruck">รถช่วยเหลือ</label>
-                  <input id="baseTruck" type="number" inputmode="numeric" min="0" class="input-field w-full px-3 text-sm text-right font-num" />
+                  <input id="baseTruck" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
                 </div>
               </div>
           </div>
@@ -774,19 +768,19 @@
   <script src="js/core/constants.js"></script>
   <script src="js/core/assets.js"></script>
   <script src="js/core/store.js"></script>
-  <script src="js/ui/navigation.js?v=20261230-history-clean"></script>
-  <script src="js/pages/dashboard.js"></script>
-  <script src="js/pages/history.js?v=20261230-history-clean"></script>
+  <script src="js/ui/navigation.js?v=20261230-archive-zero"></script>
+  <script src="js/pages/dashboard.js?v=20261230-archive-zero"></script>
+  <script src="js/pages/history.js?v=20261230-archive-zero"></script>
   <script src="js/report/canvas.js"></script>
   <script src="js/report/excel.js"></script>
   <script src="js/report/image-pdf.js"></script>
   <script src="js/ui/festival.js"></script>
-  <script src="js/ui/sync-ui.js?v=20261230-thai-date"></script>
+  <script src="js/ui/sync-ui.js?v=20261230-archive-zero"></script>
   <script src="js/ui/branding.js"></script>
-  <script src="js/ui/helpers.js?v=20261230-history"></script>
+  <script src="js/ui/helpers.js?v=20261230-archive-zero"></script>
   <script src="js/services/api.js"></script>
-  <script src="js/services/sync.js?v=20261230-history"></script>
+  <script src="js/services/sync.js?v=20261230-archive-zero"></script>
   <script src="js/features/backup-effects.js"></script>
-  <script src="js/app.js?v=20261230-thai-date"></script>
+  <script src="js/app.js?v=20261230-archive-zero"></script>
 </body>
 </html>

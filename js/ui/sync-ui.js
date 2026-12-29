@@ -23,7 +23,7 @@ function syncAllUI(){
    document.getElementById("entryDateHeading").textContent=dayInfo.full;renderDayPills("entryDayPills",c,days);updatePrevNextButtons(c,days);
    const curRec=c.records[dayInfo.iso]||emptyDay();syncConfirmEmptyBtn(curRec);
    for(const [id,k] of [["svcCenterUser","centerUser"],["svcRestCount","restCount"],["svcRestUser","restUser"],["svcAllCount","allCount"],["svcAllUser","allUser"],["svcToiletUser","toiletUser"],["svcTruckHelp","truckHelp"]])document.getElementById(id).value=curRec.svc[k];
-   document.getElementById("entryDayAccTotalBadge").textContent="รวม "+metricTextV3(metricStatV3(c,[dayInfo],"event"))+" ครั้ง";
+   document.getElementById("entryDayAccTotalBadge").textContent="รวม "+metricStatV3(c,[dayInfo],"event").sum.toLocaleString("en-US")+" ครั้ง";
    document.querySelectorAll("#accidentInputBody input, #accidentInputBodyMobile input").forEach(inp=>{inp.value=curRec.acc[Number(inp.dataset.ui)][inp.dataset.field];});validateAccidentRows(curRec);
   }
  }else if(currentPage==="dashboard"){renderDashboard();}

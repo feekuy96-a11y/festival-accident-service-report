@@ -7,7 +7,7 @@ function renderDashboard() {
   const dayInfo = days[c.selectedDay];if(!dayInfo)return;
   const signature=JSON.stringify([campaignKey(store.activeFestival,store.activeYearBE),c.startDate,c.endDate,c.selectedDay,c.base,c.records,brand.theme,brand.autoFestivalTheme,brand.nyPalette,brand.skPalette]);
   if(signature===lastDashboardRenderV3&&trendChartInstance&&unitChartInstance)return;lastDashboardRenderV3=signature;
-  const selected=[dayInfo],elapsed=days.slice(0,c.selectedDay+1),dailyMetric=k=>metricStatV3(c,selected,k),cumMetric=k=>metricStatV3(c,elapsed,k),unitMetric=(k,i)=>metricStatV3(c,elapsed,k,i),fmt=st=>st.known?st.sum.toLocaleString("en-US"):"—";
+  const selected=[dayInfo],elapsed=days.slice(0,c.selectedDay+1),dailyMetric=k=>metricStatV3(c,selected,k),cumMetric=k=>metricStatV3(c,elapsed,k),unitMetric=(k,i)=>metricStatV3(c,elapsed,k,i),fmt=st=>st.sum.toLocaleString("en-US");
   const daily = computeDayTotals(c, dayInfo.iso);
   const cum = computeCumulative(c, days, c.selectedDay);
 
@@ -36,10 +36,10 @@ function renderDashboard() {
   if (bDead) bDead.classList.toggle("kpi-pulse-red", daily.dead > 0);
   if (bHurt) bHurt.classList.toggle("kpi-pulse-blue", daily.hurt > 0);
 
-  document.getElementById("resStaff").textContent = knownMetricV3(c.base.staff)?Number(c.base.staff).toLocaleString("en-US"):"—";
-  document.getElementById("resCenter").textContent = knownMetricV3(c.base.center)?Number(c.base.center).toLocaleString("en-US"):"—";
-  document.getElementById("resToilet").textContent = knownMetricV3(c.base.toilet)?Number(c.base.toilet).toLocaleString("en-US"):"—";
-  document.getElementById("resTruck").textContent = knownMetricV3(c.base.truck)?Number(c.base.truck).toLocaleString("en-US"):"—";
+  document.getElementById("resStaff").textContent = knownMetricV3(c.base.staff)?Number(c.base.staff).toLocaleString("en-US"):"0";
+  document.getElementById("resCenter").textContent = knownMetricV3(c.base.center)?Number(c.base.center).toLocaleString("en-US"):"0";
+  document.getElementById("resToilet").textContent = knownMetricV3(c.base.toilet)?Number(c.base.toilet).toLocaleString("en-US"):"0";
+  document.getElementById("resTruck").textContent = knownMetricV3(c.base.truck)?Number(c.base.truck).toLocaleString("en-US"):"0";
 
   // Unit Summary Table
   const curAcc = (c.records[dayInfo.iso] || emptyDay()).acc;
@@ -131,11 +131,12 @@ function renderDashboard() {
   if(typeof Chart==="undefined"){ensureFeatureLibraryV3("chart").then(()=>{if(currentPage==="dashboard")renderDashboard();}).catch(()=>{});return;}
   if (typeof Chart !== "undefined") {
     const labels = days.map(d => d.short);
-    const chartValues=stats=>stats.map(t=>t.known>0?t.sum:null);
+    const chartValues=stats=>stats.map(t=>t.sum);
+    const trendValues=stats=>stats.map((t,i)=>hasDayData(c,days[i].iso)?t.sum:null);
     const accStats=days.map(d=>metricStatV3(c,[d],"event")),svcStats=days.map(d=>metricStatV3(c,[d],"svcTotalAll"));
     const unitStats=["event","hurt","dead"].map(k=>UNITS.map((_,i)=>unitMetric(k,i)));
-    const chartNotes=stats=>({display:stats.some(t=>!t.complete),text:"ข้อมูลบางส่วน • ช่องว่าง = ยังไม่มีข้อมูล",color:"#475569",font:{family:"IBM Plex Sans Thai",size:11}});
-    const chartTooltip={callbacks:{label:context=>{const t=context.dataset.evidenceStats[context.dataIndex];return context.dataset.label+": "+fmt(t)+(t.complete?"":" ("+t.known+"/"+t.total+")");}}};
+    
+    const chartTooltip={callbacks:{label:context=>{const t=context.dataset.evidenceStats[context.dataIndex];return context.dataset.label+": "+fmt(t);}}};
 
     const trendCtx = document.getElementById("trendChart").getContext("2d");
     if (trendChartInstance) trendChartInstance.destroy();
@@ -146,7 +147,7 @@ function renderDashboard() {
           {
             type: "bar",
             label: "อุบัติเหตุ (ครั้ง)",
-            data: chartValues(accStats), evidenceStats: accStats,
+            data: trendValues(accStats), evidenceStats: accStats,
             backgroundColor: "#FF6B00",
             hoverBackgroundColor: "#FF8533",
             borderRadius: 10,
@@ -156,7 +157,7 @@ function renderDashboard() {
           {
             type: "line",
             label: "ผู้รับบริการรวม",
-            data: chartValues(svcStats), evidenceStats: svcStats,
+            data: trendValues(svcStats), evidenceStats: svcStats,
             borderColor: "#00B887",
             backgroundColor: "rgba(0, 184, 135, 0.16)",
             borderWidth: 2.8,
@@ -176,7 +177,7 @@ function renderDashboard() {
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          subtitle: chartNotes([...accStats,...svcStats]), tooltip: chartTooltip,
+          tooltip: chartTooltip,
           legend: {
             position: "bottom",
             labels: { color: "#1E293B", font: { family: "IBM Plex Sans Thai", size: 12, weight: "600" }, boxWidth: 11, boxHeight: 11, usePointStyle: true, pointStyle: "circle", padding: 16 }
@@ -207,7 +208,7 @@ function renderDashboard() {
         maintainAspectRatio: false,
         indexAxis: "y",
         plugins: {
-          subtitle: chartNotes(unitStats.flat()), tooltip: chartTooltip,
+          tooltip: chartTooltip,
           legend: {
             position: "bottom",
             labels: { color: "#1E293B", font: { family: "IBM Plex Sans Thai", size: 12, weight: "600" }, boxWidth: 11, boxHeight: 11, usePointStyle: true, pointStyle: "circle", padding: 16 }
