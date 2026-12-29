@@ -100,9 +100,10 @@ button:not(.nav-item):not(.bottom-nav-item)>svg:not(.entry-section-icon-v6){flex
  .bottom-nav-item.active .bottom-icon-wrap > .bottom-nav-emoji-v16{animation:bottom-icon-emoji-bounce .55s cubic-bezier(.22,.65,.2,1);}
 }
 /* Thai LIVE date remains legible at phone widths without pushing header title. */
-.live-clock-values-v16{display:flex;flex-direction:column;line-height:1.15;align-items:center;justify-content:center;gap:2px;}
+.live-clock-values-v16{display:flex;flex-direction:row;line-height:1.15;align-items:center;justify-content:center;gap:5px;}
 .live-clock-short-v16{display:inline;font-size:10px;}
-.live-clock-full-v16,.live-clock-divider-v16{display:none;}
+.live-clock-full-v16{display:none;}
+.live-clock-divider-v16{display:inline;color:#94a3b8;}
 @media(min-width:768px){.live-clock-values-v16{flex-direction:row;gap:7px;}.live-clock-short-v16{display:none;}.live-clock-full-v16,.live-clock-divider-v16{display:inline;}}
 @media(max-width:767px){#liveClockPill{padding-inline:8px;gap:5px;}#liveClockTime{font-size:11px;}}
 
