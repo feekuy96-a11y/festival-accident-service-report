@@ -113,3 +113,8 @@ body[data-theme="minimal"]::before {
   border-color: #B48A34 !important;
   box-shadow: 0 0 0 3px rgba(201, 162, 77, 0.30);
 }
+
+/* Dimensional metric icon badges; preserve their existing semantic colors. */
+.kpi-card .icon-badge-pop,.res-card .icon-badge-pop{border:1px solid #ffffff75;box-shadow:inset 0 1px 2px #ffffff9c,inset 0 -3px 4px #0002,0 3px 0 #10182725,0 6px 9px #10182724;position:relative;isolation:isolate;}
+.kpi-card .icon-badge-pop::after,.res-card .icon-badge-pop::after{content:"";position:absolute;inset:2px 3px auto;height:35%;border-radius:inherit;background:linear-gradient(#ffffff65,#ffffff00);pointer-events:none;z-index:-1;}
+.kpi-card .icon-badge-pop svg,.res-card .icon-badge-pop svg{filter:drop-shadow(0 1px 1px #0005);}

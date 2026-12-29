@@ -74,7 +74,7 @@ function initApp() {
   const tbody = document.getElementById("accidentInputBody");
   const mbody = document.getElementById("accidentInputBodyMobile");
   tbody.innerHTML = UNITS.map((u, idx) => `
-    <tr class="hover:bg-white/45 transition-colors">
+    <tr data-entry-unit-v6="${idx}" class="hover:bg-white/45 transition-colors">
       <td class="px-5 py-2.5 font-medium text-obsidian-900">${u}</td>
       <td class="px-2 py-2"><input data-ui="${idx}" data-field="event" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field input-field-compact w-full px-2.5 text-sm text-right font-num" /></td>
       <td class="px-2 py-2"><input data-ui="${idx}" data-field="dead" type="number" inputmode="numeric" min="0" placeholder="-" class="input-field input-field-compact w-full px-2.5 text-sm text-right font-num" /></td>
@@ -82,7 +82,7 @@ function initApp() {
     </tr>
   `).join("");
   mbody.innerHTML = UNITS.map((u, idx) => `
-    <div class="rounded-2xl bg-white/55 hover:bg-white/75 border border-obsidian-900/[0.07] p-3 transition-colors space-y-2.5">
+    <div data-entry-unit-v6="${idx}" class="rounded-2xl bg-white/55 hover:bg-white/75 border border-obsidian-900/[0.07] p-3 transition-colors space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" data-unit-dot="${idx}"></span>
@@ -106,6 +106,7 @@ function initApp() {
       </div>
     </div>
   `).join("");
+  setupDailySectionsV6();
   document.querySelectorAll("#accidentInputBody input, #accidentInputBodyMobile input").forEach(inp => {
     inp.addEventListener("input", (e) => {
       const val = sanitizeIntInput(e.target);if(val===null)return;
@@ -200,8 +201,8 @@ function initApp() {
   // Explicit per-day submission. Empty untouched means explicit no-data confirmation.
   document.getElementById("btnConfirmEmptyDay").addEventListener("click",()=>{
     const c=getActiveCampaign(),d=getDayList(c)[c.selectedDay],id=activeCampaignIdV3();if(!d||document.getElementById('btnConfirmEmptyDay').disabled)return;
-    const r=ensureRecord(c,d.iso),dirty=dailyDraftDirtyV4(r),hasData=dailyNumericPresentV4(r);
-    beginDailyDraftV4(id,d.iso,r);r.confirmedEmpty=!dirty&&!hasData&&!r.confirmedEmpty;
+    const r=ensureRecord(c,d.iso),hadSaved=hasDayData(c,d.iso),hasData=dailyNumericPresentV4(r);
+    beginDailyDraftV4(id,d.iso,r);r.confirmedEmpty=!hadSaved&&!hasData;
     if(submitDailyDraftV4(id,d.iso,r)){refreshDailyConfirmV4();renderRemoteHoldV2();}
   });
 

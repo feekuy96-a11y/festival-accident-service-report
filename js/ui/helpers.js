@@ -56,9 +56,42 @@ function validateAccidentRows(rec) {
 function syncConfirmEmptyBtn(rec){
  const btn=document.getElementById('btnConfirmEmptyDay'),label=document.getElementById('btnConfirmEmptyLabel'),clear=document.getElementById('btnClearDay');if(!btn||!label)return;
  const c=getActiveCampaign(),day=getDayList(c)[c.selectedDay],id=activeCampaignIdV3(),key=day?'day:'+id+':'+day.iso:null,q=isApiEnabled()?readQueue():{},pending=key?q[key]:null,held=key&&isApiEnabled()&&heldForKeyV3(key,q).length>0,verified=!isApiEnabled()||_scopeStatusV2.get(id)?.verified===true;
- const dirty=dailyDraftDirtyV4(rec),hasData=dailyNumericPresentV4(rec),saved=!!day&&!dirty&&hasDayData(c,day.iso),blocked=!day||!verified||held||!!pending;
+ const dirty=dailyDraftDirtyV4(rec),hasData=dailyNumericPresentV4(rec),hadSaved=!!day&&hasDayData(c,day.iso),saved=hadSaved&&!dirty,editing=hadSaved&&dirty,blocked=!day||!verified||held||!!pending;
  btn.className=saved&&!blocked?'ripple-host min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11.5px] sm:text-xs font-semibold shadow-sm transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap':'ripple-host min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 rounded-xl border border-emerald-600/30 bg-emerald-50/80 hover:bg-emerald-100/80 text-[11.5px] sm:text-xs font-semibold text-emerald-800 transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap';
- label.textContent=held?'รอตรวจสอบ':pending?(dirty?'มีร่างใหม่ รอส่งรายการก่อน':pending.sent?'กำลังยืนยัน':'รอยืนยันออนไลน์'):saved?(rec?.confirmedEmpty?'ยืนยันไม่มีข้อมูลแล้ว':'ยืนยันข้อมูลแล้ว'):dirty||hasData?'ยืนยันข้อมูล':'ยืนยันไม่มีข้อมูล';
+ label.textContent=held?'รอตรวจสอบ':pending?(dirty?'มีร่างใหม่ รอส่งรายการก่อน':pending.sent?'กำลังยืนยัน':'รอยืนยันออนไลน์'):saved?'ยืนยันแล้ว':editing?'ยืนยันการแก้ไข':hasData?'ยืนยันข้อมูล':'ยืนยันไม่มีข้อมูล';
+ const icon=document.getElementById("dailyConfirmIconV6");if(icon){icon.innerHTML=editing&&!blocked?'<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4z"/>':'<polyline points="20 6 9 17 4 12"/>';}
  btn.disabled=blocked||saved;btn.setAttribute('aria-busy',pending&&!held?'true':'false');if(clear)clear.disabled=blocked;
 }
 function refreshDailyConfirmV4(){if(currentPage!=='entry')return;const c=getActiveCampaign(),d=getDayList(c)[c.selectedDay];syncConfirmEmptyBtn(d?c.records[d.iso]||emptyDay():null);}
+
+let entrySectionV6="services";
+function refreshEntrySectionOffsetV6(){
+ const nav=document.getElementById("entrySectionsNavV6"),header=document.querySelector("header.glass-header");
+ if(nav&&header)nav.style.setProperty("--entry-header-offset",Math.ceil(header.getBoundingClientRect().height)+"px");
+}
+function showDailySectionV6(key,{reveal=false}={}){
+ const nav=document.getElementById("entrySectionsNavV6"),services=document.getElementById("entryServicesV6"),acc=document.getElementById("entryAccidentsV6");
+ if(!nav||!services||!acc)return;
+ const i=key==="services"?null:/^unit-[0-9]+$/.test(key)?Number(key.slice(5)):NaN;
+ if(i!==null&&(!Number.isSafeInteger(i)||i<0||i>=UNITS.length))return;
+ entrySectionV6=key;services.hidden=i!==null;acc.hidden=i===null;
+ document.querySelectorAll("[data-entry-unit-v6]").forEach(el=>{el.hidden=i===null||Number(el.dataset.entryUnitV6)!==i;});
+ nav.querySelectorAll("[data-entry-section-v6]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.entrySectionV6===key)));
+ refreshEntrySectionOffsetV6();
+ if(reveal&&currentPage==="entry"){
+  const panel=i===null?services:acc,top=panel.getBoundingClientRect().top,bottom=nav.getBoundingClientRect().bottom;
+  if(top<bottom)window.scrollBy({top:top-bottom-8,behavior:"auto"});
+ }
+}
+function setupDailySectionsV6(){
+ const nav=document.getElementById("entrySectionsNavV6"),strip=document.getElementById("entrySectionsStripV6");
+ if(!nav||!strip||strip.childElementCount)return;
+ const icons={services:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',unit:'<path d="M3 21 8 3m13 18L16 3M12 3v4m0 4v3m0 4v3"/>'};
+ const defs=[{key:"services",label:"บริการประชาชน",icon:icons.services},...UNITS.map((label,i)=>({key:"unit-"+i,label,icon:icons.unit}))];
+ for(const d of defs){const b=document.createElement("button");b.type="button";b.className="entry-section-button-v6";b.dataset.entrySectionV6=d.key;b.setAttribute("aria-pressed","false");
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","entry-section-icon-v6");svg.setAttribute("aria-hidden","true");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.innerHTML=d.icon;
+  const label=document.createElement("span");label.textContent=d.label;b.append(svg,label);b.addEventListener("click",()=>showDailySectionV6(d.key,{reveal:true}));strip.append(b);
+ }
+ showDailySectionV6(entrySectionV6);
+ const header=document.querySelector("header.glass-header");if(header&&typeof ResizeObserver==="function"){const observer=new ResizeObserver(refreshEntrySectionOffsetV6);observer.observe(header);}else window.addEventListener("resize",refreshEntrySectionOffsetV6);
+}
