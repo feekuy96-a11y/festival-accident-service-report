@@ -98,3 +98,10 @@
 #btnConfirmEmptyDay {white-space:normal;text-align:center;line-height:1.2;min-width:0}
 #btnConfirmEmptyLabel {overflow-wrap:anywhere}
 @media (min-width:768px){.entry-sections-strip-v6 {flex-wrap:wrap;overflow-x:visible}.entry-section-button-v6 {flex:1 0 auto}}
+
+/* Keep the existing badges; position the pair on the left outline of the timeline card. */
+.dash-timeline-outline-v17 { position:relative; padding-top:26px!important; overflow:visible; }
+.dash-outline-labels-v17 { position:absolute; top:0; left:16px; z-index:3; display:flex; align-items:center; gap:6px; transform:translateY(-50%); max-width:calc(100% - 32px); min-width:0; }
+.dash-outline-labels-v17 #dashDatePill { flex:0 1 auto; min-width:0; }
+.dash-outline-labels-v17 #dashCumDayBadgeWrap { flex:none; position:relative; }
+@media(min-width:640px){.dash-outline-labels-v17{left:20px;max-width:calc(100% - 40px);}}
