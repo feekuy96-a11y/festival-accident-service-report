@@ -1,13 +1,20 @@
 
 function pad2(n) { return String(n).padStart(2, "0"); }
-function toIsoDate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+// All actual instants displayed in Thailand time; calendar-only dates use UTC carriers below.
+const THAI_CLOCK_FORMATTER=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",calendar:"gregory",numberingSystem:"latn",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+function thaiNowParts(now=new Date()){
+ const o=Object.fromEntries(THAI_CLOCK_FORMATTER.formatToParts(now).filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+ return {year:Number(o.year),month:Number(o.month),day:Number(o.day),hour:o.hour,minute:o.minute,second:o.second,isoDate:o.year+"-"+o.month+"-"+o.day};
+}
+
+function toIsoDate(d) { return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`; }
 function parseIsoDate(iso) {
   const parts = String(iso).split("-").map(Number);
-  if (parts.length !== 3 || parts.some(isNaN)) return new Date(2026, 11, 26);
-  return new Date(parts[0], parts[1] - 1, parts[2]);
+  if (parts.length !== 3 || parts.some(isNaN)) return new Date(Date.UTC(2026, 11, 26));
+  return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
 }
-function fmtThaiFull(d) { return `${d.getDate()} ${TH_MONTHS_FULL[d.getMonth()]} ${d.getFullYear() + 543}`; }
-function fmtThaiShort(d) { return `${d.getDate()} ${TH_MONTHS_SHORT[d.getMonth()]} ${String(d.getFullYear() + 543).slice(-2)}`; }
+function fmtThaiFull(d) { return `${d.getUTCDate()} ${TH_MONTHS_FULL[d.getUTCMonth()]} ${d.getUTCFullYear() + 543}`; }
+function fmtThaiShort(d) { return `${d.getUTCDate()} ${TH_MONTHS_SHORT[d.getUTCMonth()]} ${String(d.getUTCFullYear() + 543).slice(-2)}`; }
 
 function getDefaultDates(festival, yearBE) {
   const yearCE = Number(yearBE) - 543;
@@ -74,7 +81,7 @@ function getDayList(campaign) {
   let cur = new Date(start.getTime());
   let idx = 0;
   while (cur <= end && idx < MAX_DAYS) {
-    const nextDay = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1);
+    const nextDay = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth(), cur.getUTCDate() + 1));
     list.push({
       idx,
       iso: toIsoDate(cur),
@@ -84,7 +91,7 @@ function getDayList(campaign) {
       short: fmtThaiShort(cur),
       cutoff: `${fmtThaiFull(nextDay)} เวลา 06.00 น.`
     });
-    cur.setDate(cur.getDate() + 1);
+    cur.setUTCDate(cur.getUTCDate() + 1);
     idx++;
   }
   return list;
