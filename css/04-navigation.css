@@ -89,7 +89,7 @@ button:not(.nav-item):not(.bottom-nav-item)>svg:not(.entry-section-icon-v6){flex
 @media(min-width:640px){.entry-primary-actions-v7{width:300px;flex:0 0 300px;}}
 
 /* Mobile-only native emoji and a soft, damped bounce on the selected tab. */
-.bottom-nav-emoji-v16 { display:inline-block; font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; font-size:21px; line-height:1; transform-origin:50% 70%; }
+.bottom-nav-emoji-v16 { display:inline-block; width:26px; height:26px; flex:none; transform-origin:50% 70%; filter:drop-shadow(0 2px 1px rgba(15,23,42,.20)); }
 @keyframes bottom-icon-emoji-bounce {
   0%,100% { transform:translateY(0) scale(1); }
   30% { transform:translateY(-4px) scale(1.08); }
