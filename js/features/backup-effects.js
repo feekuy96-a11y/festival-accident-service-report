@@ -212,7 +212,7 @@ function showDailySaveSuccessV4({campaignId,reportDate,requestId}={}){
 
 
 /* A confirmation-progress notification follows the exact existing queue receipt. */
-let dailySaveProgressV12=null;
+let dailySaveProgressV12=null,dailySaveAutoExportV14=null;
 function dailySaveProgressHostV12(){
  let host=document.getElementById("dailySaveProgressV12");
  if(!host){
@@ -230,9 +230,11 @@ function startDailySaveProgressV12(id,iso){
  if(!isApiEnabled()){showToast("บันทึกข้อมูลในเครื่องแล้ว");return;}
  const key="day:"+id+":"+iso,job=readQueue()[key];if(!job||job.action!=="upsertDay"||job.dailyConfirmV4!==true)return;
  dailySaveProgressV12={id,iso,key,stamp:job.stamp};
+ dailySaveAutoExportV14={id,iso,stamp:job.stamp};
  syncDailySaveProgressV12();
 }
 function syncDailySaveProgressV12(){
+ const auto=dailySaveAutoExportV14;if(auto&&(currentPage!=="entry"||!dailySuccessSelectedDayV4(auto.id,auto.iso)))dailySaveAutoExportV14=null;
  const tracked=dailySaveProgressV12;if(!tracked)return;
  const host=dailySaveProgressHostV12();
  if(currentPage!=="entry"||!dailySuccessSelectedDayV4(tracked.id,tracked.iso)){host.hidden=true;dailySaveProgressV12=null;return;}
@@ -250,4 +252,18 @@ function syncDailySaveProgressV12(){
 function finishDailySaveProgressV12(id,iso,stamp){
  const tracked=dailySaveProgressV12;if(!tracked||tracked.id!==id||tracked.iso!==iso||tracked.stamp!==stamp)return;
  dailySaveProgressV12=null;const host=document.getElementById("dailySaveProgressV12");if(host)host.hidden=true;
+}
+
+/* Only redirect for a successful receipt from this explicit user interaction. */
+function scheduleDailyAutoExportV14(id,iso,stamp,updatedAt){
+ const auto=dailySaveAutoExportV14;
+ if(!auto||auto.id!==id||auto.iso!==iso||auto.stamp!==stamp)return;
+ setTimeout(()=>{
+  if(dailySaveAutoExportV14!==auto)return;
+  dailySaveAutoExportV14=null;
+  if(currentPage!=="entry"||!dailySuccessSelectedDayV4(id,iso))return;
+  const rec=store.campaigns[id]?.records[iso];
+  if(!rec||rec.updatedAt!==updatedAt||dailyDraftDirtyV4(rec))return;
+  switchPage("export");
+ },650);
 }
