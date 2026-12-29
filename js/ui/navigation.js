@@ -35,14 +35,105 @@ function switchPage(page) {
   syncAllUI();
 }
 
-// Guidance Modal
+// Guided tour: targets existing page controls; never clicks or changes data.
+const HELP_TOUR_STEPS = [
+  { page: "dashboard", target: "#quickCampaignSelect", title: "เลือกเทศกาลและปี", text: "เลือกเทศกาลและปี พ.ศ. จากแถบด้านบนก่อนใช้งาน ข้อมูลทุกหน้าจะแสดงตามรอบเดียวกัน" },
+  { page: "dashboard", target: "#heroRingPct", title: "ดูความคืบหน้า", text: "วงกลมแสดงสัดส่วนวันที่ยืนยันแล้ว ภาพรวมและกราฟสรุปข้อมูลตามรอบที่เลือก" },
+  { page: "entry", target: "#entryDayPills", title: "เลือกวันที่บันทึก", text: "แตะวันที่ที่ต้องการ วงกลมสีเขียวพร้อมเครื่องหมายถูกคือวันที่ยืนยันแล้ว ขอบวงกลมสีเด่นคือวันที่เลือกอยู่" },
+  { page: "entry", target: "#entrySectionsNavV6", title: "เลือกหมวดข้อมูล", text: "เลื่อนแถบหัวข้อเพื่อเลือกการให้บริการประชาชนหรือหมวดทางหลวง แล้วกรอกเฉพาะข้อมูลของวันนั้น" },
+  { page: "entry", target: "#btnConfirmEmptyDay", title: "ยืนยันข้อมูลประจำวัน", text: "ถ้ามีข้อมูลให้กดยืนยันข้อมูล ถ้าไม่มีให้กดยืนยันไม่มีข้อมูล เมื่อยืนยันสำเร็จจะขึ้นเครื่องหมายถูก หากแก้ไขให้ยืนยันใหม่" },
+  { page: "entry", target: "#btnClearDay", title: "ล้างข้อมูลวันนี้", text: "ใช้เฉพาะเมื่อต้องการล้างข้อมูลของวันที่เลือกและยกเลิกสถานะยืนยัน ไม่จำเป็นต้องกดในงานปกติ" },
+  { page: "export", target: "#exportFormatV5", title: "เลือกรูปแบบรายงาน", text: "เลือกวันที่รายงานและรูปแบบ JPG, PDF หรือ Excel ตามที่ต้องการ JPG เหมาะกับส่งต่อทางไลน์" },
+  { page: "export", target: "#btnDownloadReportV5", title: "ดาวน์โหลดรายงาน", text: "เมื่อยืนยันข้อมูลแล้ว ระบบเตรียมตัวอย่างรายงานและดาวน์โหลดได้ หากแก้ข้อมูลให้ยืนยันใหม่เพื่อสร้างรายงานล่าสุด" },
+  { page: "settings", target: "#startDateInput", title: "กำหนดช่วงเทศกาล", text: "ตั้งวันเริ่มต้นและสิ้นสุดของรอบเทศกาล รวมถึงกำลังพลและทรัพยากรตั้งต้น โดยใช้เวลาไทย" },
+  { page: "settings", target: "#setAgencyName", title: "ตั้งค่าชื่อและธีม", text: "ชื่อหน่วยงานใช้บนรายงาน ตั้งโลโก้และเปิดหรือปิดธีมสีเทศกาลได้จากหน้านี้" }
+];
+let helpTourState = null;
+
+function helpTourElement(id) { return document.getElementById(id); }
+function helpTourPlace() {
+  if (!helpTourState) return;
+  const panel = helpTourElement("helpTourPanel");
+  const spot = helpTourElement("helpTourSpotlight");
+  const target = document.querySelector(HELP_TOUR_STEPS[helpTourState.index].target);
+  const w = document.documentElement.clientWidth, h = window.innerHeight;
+  const margin = 12, pad = 6;
+  const r = target?.getBoundingClientRect();
+  const visible = r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < h && r.right > 0 && r.left < w;
+  const pw = panel.offsetWidth, ph = panel.offsetHeight;
+  if (!visible) {
+    Object.assign(spot.style, { left: "0px", top: "0px", width: "0px", height: "0px" });
+    panel.style.left = Math.max(margin, (w - pw) / 2) + "px";
+    panel.style.top = Math.max(margin, (h - ph) / 2) + "px";
+    return;
+  }
+  const left = Math.max(margin, r.left - pad), top = Math.max(margin, r.top - pad);
+  const right = Math.min(w - margin, r.right + pad), bottom = Math.min(h - margin, r.bottom + pad);
+  Object.assign(spot.style, { left: left + "px", top: top + "px", width: Math.max(0, right - left) + "px", height: Math.max(0, bottom - top) + "px" });
+  panel.style.left = Math.max(margin, Math.min(w - margin - pw, (left + right - pw) / 2)) + "px";
+  const below = bottom + margin, above = top - margin - ph;
+  panel.style.top = (below + ph <= h - margin ? below : above >= margin ? above : Math.max(margin, Math.min(h - margin - ph, below))) + "px";
+}
+function showHelpTourStep(index) {
+  if (!helpTourState) return;
+  const step = HELP_TOUR_STEPS[index];
+  if (!step) return;
+  helpTourState.index = index;
+  if (currentPage !== step.page) switchPage(step.page);
+  const target = document.querySelector(step.target);
+  if (target) target.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+  helpTourElement("helpTourCount").textContent = `ขั้นตอน ${index + 1} / ${HELP_TOUR_STEPS.length}`;
+  helpTourElement("helpModalTitle").textContent = step.title;
+  helpTourElement("helpTourText").textContent = step.text;
+  const progress = helpTourElement("helpTourProgress");
+  progress.max = HELP_TOUR_STEPS.length;
+  progress.value = index + 1;
+  helpTourElement("helpTourPrev").disabled = index === 0;
+  helpTourElement("helpTourNext").textContent = index === HELP_TOUR_STEPS.length - 1 ? "เสร็จสิ้น" : "ถัดไป";
+  helpTourElement("helpModalTitle").focus({ preventScroll: true });
+  helpTourPlace();
+  requestAnimationFrame(helpTourPlace);
+  setTimeout(helpTourPlace, 350);
+}
+function helpTourKeyboard(event) {
+  if (!helpTourState || event.key !== "Tab") return;
+  const buttons = [...helpTourElement("helpTourPanel").querySelectorAll("button:not(:disabled)")];
+  const first = buttons[0], last = buttons[buttons.length - 1], active = document.activeElement;
+  if (event.shiftKey && (active === first || !buttons.includes(active))) { event.preventDefault(); last?.focus(); }
+  else if (!event.shiftKey && active === last) { event.preventDefault(); first?.focus(); }
+}
 function openHelpModal() {
-  document.getElementById("helpModal").classList.add("open");
+  if (helpTourState) return;
+  const modal = helpTourElement("helpModal");
+  const siblings = [...document.body.children].filter(el => el !== modal && !["SCRIPT", "STYLE", "LINK"].includes(el.tagName));
+  helpTourState = { index: 0, page: currentPage, scroll: window.scrollY, focus: document.activeElement, overflow: document.body.style.overflow, siblings: siblings.map(el => [el, el.inert]) };
+  for (const el of siblings) el.inert = true;
+  modal.hidden = false;
+  modal.classList.add("open");
   document.body.style.overflow = "hidden";
+  helpTourElement("helpTourSkip").onclick = closeHelpModal;
+  helpTourElement("helpTourPrev").onclick = () => showHelpTourStep(helpTourState.index - 1);
+  helpTourElement("helpTourNext").onclick = () => helpTourState.index === HELP_TOUR_STEPS.length - 1 ? closeHelpModal() : showHelpTourStep(helpTourState.index + 1);
+  window.addEventListener("resize", helpTourPlace);
+  window.addEventListener("scroll", helpTourPlace, { passive: true });
+  document.addEventListener("keydown", helpTourKeyboard);
+  showHelpTourStep(0);
 }
 function closeHelpModal() {
-  document.getElementById("helpModal").classList.remove("open");
-  document.body.style.overflow = "";
+  if (!helpTourState) return;
+  const saved = helpTourState;
+  helpTourState = null;
+  const modal = helpTourElement("helpModal");
+  modal.classList.remove("open");
+  modal.hidden = true;
+  window.removeEventListener("resize", helpTourPlace);
+  window.removeEventListener("scroll", helpTourPlace);
+  document.removeEventListener("keydown", helpTourKeyboard);
+  for (const [el, wasInert] of saved.siblings) el.inert = wasInert;
+  document.body.style.overflow = saved.overflow;
+  if (currentPage !== saved.page) switchPage(saved.page);
+  window.scrollTo({ top: saved.scroll, behavior: "instant" });
+  if (saved.focus?.isConnected) saved.focus.focus({ preventScroll: true });
 }
 
 // Progress Badge updater
