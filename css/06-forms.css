@@ -62,3 +62,10 @@
  #accidentInputBodyMobile .floating-field-v13 > .floating-caption-v13 { right:5px; max-width:calc(100% - 10px); text-align:right; }
 }
 @media(prefers-reduced-motion:reduce){.floating-caption-v13{transition:none!important;}}
+
+/* Both festival dates share one responsive row; align their values with the right-floating captions. */
+#festivalDateRangeContext > div{min-width:0;}
+#festivalDateRangeContext input[type="date"]{min-width:0;max-width:100%;text-align:right;}
+#festivalDateRangeContext input[type="date"]::-webkit-date-and-time-value{text-align:right;}
+@media(max-width:639px){#festivalDateRangeContext input[type="date"]{padding-inline:7px;font-size:12px;}}
+#page-settings :is(#setSystemTitle,#setAgencyName){text-align:right;}
