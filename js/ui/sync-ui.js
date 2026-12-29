@@ -28,6 +28,7 @@ function syncAllUI(){
   }
  }else if(currentPage==="dashboard"){renderDashboard();}
  renderRemoteHoldV2();
+ if(currentPage==="settings")renderThaiDateControlsV19();
  syncDailySaveProgressV12();
 }
 

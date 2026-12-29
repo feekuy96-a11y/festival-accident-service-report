@@ -106,6 +106,7 @@ function initApp() {
     </div>
   `).join("");
   setupFloatingLabelsV13();
+  setupThaiDatePickerV19();
   setupDailySectionsV6();
   document.querySelectorAll("#accidentInputBody input, #accidentInputBodyMobile input").forEach(inp => {
     inp.addEventListener("input", (e) => {
