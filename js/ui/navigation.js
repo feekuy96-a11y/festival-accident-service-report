@@ -49,7 +49,7 @@ function playPageWave() {
   if(header)wave.style.setProperty("--page-wave-top",Math.max(0,Math.round(header.getBoundingClientRect().bottom))+"px");
   document.body.appendChild(wave);
   wave.addEventListener("animationend",()=>wave.remove(),{once:true});
-  setTimeout(()=>wave.remove(),650);
+  setTimeout(()=>wave.remove(),950);
 }
 
 // Guided tour: targets existing page controls; never clicks or changes data.
