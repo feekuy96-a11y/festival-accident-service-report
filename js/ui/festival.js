@@ -5,8 +5,9 @@ let _renderedFestivalVibe = "";
 function applyFestivalVibe(festivalName) {
   const isSongkran = String(festivalName || "").includes("สงกรานต์");
   const mode = isSongkran ? "songkran" : "newyear";
-  document.body.setAttribute("data-festival", mode);
-  renderFestivalPalettePicker();
+  const previousMode=document.body.dataset.festival;
+  paintThemeShellV16(brand,festivalName);
+  if(previousMode!==mode)renderFestivalPalettePicker();
   if (_renderedFestivalVibe === mode) return;
   _renderedFestivalVibe = mode;
 
