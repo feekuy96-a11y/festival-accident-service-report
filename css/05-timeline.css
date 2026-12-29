@@ -119,9 +119,14 @@
  .timeline-entry-progress-v17{position:absolute;top:6px;right:16px;}
 }
 /* Keep the floating date at the original height while compacting the inner gap. */
-@media(min-width:360px){
+@media(min-width:380px){
  #page-dashboard > .timeline-outline-v17{padding-top:40px!important;}
  #dashProgressBadge{position:absolute;top:5px;right:16px;}
  #dashDayPills{margin-top:0!important;}
 }
 @media(min-width:640px){#dashProgressBadge{right:20px;}}
+/* Match the larger daily-entry date typography and keep its hanging tag clear. */
+#dashDatePill {padding-block:12px 8px;}
+#dashCurrentDateLabel {font-size:14px;}
+#dashCumDayBadgeWrap {font-size:11.5px;top:-19px;}
+@media(min-width:640px){#dashCurrentDateLabel{font-size:15px;}#dashCumDayBadgeWrap{font-size:12px;}}
