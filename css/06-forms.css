@@ -1,0 +1,42 @@
+/* Glass Inputs */
+.input-field {
+  border: 1px solid rgba(9, 13, 22, 0.12);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  min-height: 44px;
+  box-shadow: inset 0 1px 2px rgba(9, 13, 22, 0.03);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+.input-field:hover { border-color: rgba(9, 13, 22, 0.24); }
+.input-field:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.94);
+  border-color: #B48A34;
+  box-shadow: 0 0 0 3px rgba(201, 162, 77, 0.22);
+}
+@media (min-width: 1024px) {
+  .input-field-compact { min-height: 38px; }
+}
+
+/* Buttons */
+.btn-gold {
+  background: linear-gradient(135deg, #DFC78B 0%, #B48A34 100%);
+  color: #090D16;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 20px -6px rgba(180, 138, 52, 0.55);
+  transition: filter 0.16s ease, transform 0.12s ease;
+}
+.btn-gold:hover { filter: brightness(1.04); }
+.btn-gold:active { transform: scale(0.97); }
+
+.btn-obsidian {
+  background: linear-gradient(145deg, #161F33 0%, #090D16 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(201, 162, 77, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px -8px rgba(9, 13, 22, 0.55);
+  transition: filter 0.16s ease, transform 0.12s ease;
+}
+.btn-obsidian:hover { filter: brightness(1.12); }
+.btn-obsidian:active { transform: scale(0.97); }
