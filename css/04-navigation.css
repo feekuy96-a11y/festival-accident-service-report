@@ -124,3 +124,7 @@ button:not(.nav-item):not(.bottom-nav-item)>svg:not(.entry-section-icon-v6){flex
 @media(max-width:639px){#entrySectionsNavV6 .entry-section-icon-v6.festival-emoji-v18{width:25px;height:25px;}.festival-emoji-action-v18>svg.festival-emoji-v18{width:18px;height:18px;}#dailyConfirmIconV6.festival-emoji-v18{width:19px;height:19px;}}
 
 #btnPreviewReportV5>svg.festival-emoji-v18{width:22px;height:22px;}
+
+:is(#btnPrevDay,#btnNextDay)>svg.festival-emoji-v18{width:23px;height:23px;}
+
+#btnHelpModal>svg.festival-emoji-v18{width:25px;height:25px;}
