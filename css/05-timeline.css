@@ -101,12 +101,13 @@
 
 /* Floating outline, preserving the original hanging tag geometry. */
 .timeline-outline-v17 { position:relative; padding-top:18px!important; overflow:visible; }
-#page-dashboard > .timeline-outline-v17 { margin-top:46px!important; }
+#page-dashboard > .timeline-outline-v17 { margin-top:52px!important; }
 #page-entry > .timeline-outline-v17 { margin-top:32px!important; padding-top:22px!important; }
 .timeline-outline-labels-v17 { position:absolute; top:0; left:16px; z-index:3; display:inline-flex; align-items:center; padding-right:12px; transform:translateY(-50%); max-width:calc(100% - 32px); min-width:0; }
 .timeline-outline-labels-v17 :is(#dashDatePill,#entryDatePill) { flex:0 1 auto; min-width:0; }
 .timeline-outline-labels-v17 :is(#dashCumDayBadgeWrap,#entryDayIndexBadgeWrap) { position:absolute; top:-14px; right:0; z-index:10; }
-#entryDatePill { padding-block:9px 8px; }
+#dashDatePill { padding-block:10px 8px; }
+#entryDatePill { padding-block:10px 9px; }
 #entryDateHeading { font-size:14px; }
 @media(min-width:640px){.timeline-outline-labels-v17{left:20px;max-width:calc(100% - 40px);}#entryDateHeading{font-size:15px;}}
 .timeline-outline-progress-v17,.timeline-entry-progress-v17 { justify-content:flex-end; }
@@ -117,3 +118,10 @@
  #page-entry > .timeline-outline-v17{margin-top:24px!important;padding-top:38px!important;}
  .timeline-entry-progress-v17{position:absolute;top:6px;right:16px;}
 }
+/* Keep the floating date at the original height while compacting the inner gap. */
+@media(min-width:360px){
+ #page-dashboard > .timeline-outline-v17{padding-top:40px!important;}
+ #dashProgressBadge{position:absolute;top:5px;right:16px;}
+ #dashDayPills{margin-top:0!important;}
+}
+@media(min-width:640px){#dashProgressBadge{right:20px;}}

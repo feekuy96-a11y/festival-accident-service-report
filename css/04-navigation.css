@@ -115,3 +115,10 @@ button:not(.nav-item):not(.bottom-nav-item)>svg:not(.entry-section-icon-v6){flex
 .bottom-nav .bottom-nav-item.active::after{opacity:1;transform:translateX(-50%) scaleX(1);}
 .bottom-nav .bottom-nav-item.active{color:#0F172A;font-weight:700;}
 @media(prefers-reduced-motion:reduce){.bottom-nav .bottom-nav-item .bottom-icon-wrap,.bottom-nav .bottom-nav-item::after{transition:none!important;}}
+/* Standalone, color-filled SVG emoji; no theme-colored icon tile. */
+.festival-emoji-v18{display:inline-block;width:21px;height:21px;flex:none;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 2px 1px rgba(15,23,42,.20))!important;}
+#entrySectionsNavV6 .entry-section-icon-v6.festival-emoji-v18{width:29px;height:29px;}
+#dailyConfirmIconV6.festival-emoji-v18,#btnDownloadReportV5>svg.festival-emoji-v18{width:22px;height:22px;}
+:is(#dashDatePill,#entryDatePill)>svg.festival-emoji-v18{width:20px;height:20px;}
+.festival-emoji-action-v18::before{display:none!important;}
+@media(max-width:639px){#entrySectionsNavV6 .entry-section-icon-v6.festival-emoji-v18{width:25px;height:25px;}.festival-emoji-action-v18>svg.festival-emoji-v18{width:18px;height:18px;}#dailyConfirmIconV6.festival-emoji-v18{width:19px;height:19px;}}
