@@ -1,0 +1,50 @@
+/* Desktop Sidebar Nav */
+.nav-item {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(201, 162, 77, 0.18) 0%, rgba(255, 255, 255, 0.06) 100%);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #DFC78B 0%, #B48A34 100%);
+}
+.nav-item.active svg { color: #DFC78B; }
+
+/* Mobile Floating Liquid Glass Bottom Tab Bar */
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 14px 36px -10px rgba(9, 13, 22, 0.22);
+}
+.bottom-nav-wrap {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.bottom-nav-item {
+  color: #64748B;
+  transition: color 0.18s ease, transform 0.14s ease;
+}
+.bottom-nav-item:active { transform: scale(0.93); }
+.bottom-nav-item.active {
+  color: #090D16;
+  font-weight: 600;
+}
+.bottom-nav-item.active .bottom-icon-wrap {
+  background: linear-gradient(145deg, #161F33 0%, #090D16 100%);
+  color: #DFC78B;
+  box-shadow: 0 6px 14px -4px rgba(9, 13, 22, 0.42);
+}

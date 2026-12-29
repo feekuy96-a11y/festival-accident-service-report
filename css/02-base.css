@@ -1,0 +1,15 @@
+:root {
+  --obsidian: #090D16;
+  --gold: #C9A24D;
+  --gold-deep: #946F24;
+  --emerald: #059669;
+  --emerald-bright: #10B981;
+}
+html, body {
+  font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
+  background-color: #EEF1F6;
+  color: #0F172A;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
