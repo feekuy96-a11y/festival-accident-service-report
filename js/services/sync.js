@@ -61,6 +61,7 @@ function renderRemoteHoldV2(){
  else if(_scopeHiddenV2.has(el)){el.style.display=_scopeHiddenV2.get(el);_scopeHiddenV2.delete(el);}}}
  }
  if(currentPage==="export"&&typeof refreshExportPreviewV5==="function")refreshExportPreviewV5();
+ if(currentPage==="history"&&typeof renderHistoryV20==="function")renderHistoryV20();
  renderSyncStatusV3();
 }
 

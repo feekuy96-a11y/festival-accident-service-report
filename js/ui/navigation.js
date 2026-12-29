@@ -12,20 +12,21 @@ const PAGE_META = {
   dashboard: ["ภาพรวม KPI", ""],
   entry: ["บันทึกข้อมูลรายวัน", ""],
   export: ["รายงานและส่งออก", ""],
+  history: ["ประวัติรอบเทศกาล", ""],
   settings: ["ตั้งค่าระบบ", ""]
 };
 
 function switchPage(page) {
   const changed = currentPage !== page;
   currentPage = page;
-  ["dashboard", "entry", "export", "settings"].forEach(p => {
+  ["dashboard", "entry", "export", "history", "settings"].forEach(p => {
     document.getElementById(`page-${p}`).classList.toggle("hidden", p !== page);
   });
   document.querySelectorAll(".nav-item, .bottom-nav-item").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.page === page);
     if(btn.classList.contains("bottom-nav-item")){if(btn.dataset.page===page)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");}
   });
-  document.getElementById("pageTitle").textContent = PAGE_META[page][0];
+  document.getElementById("pageTitle").textContent = page==="history"&&window.matchMedia("(max-width:639px)").matches?"ประวัติ":PAGE_META[page][0];
   const activeSec = document.getElementById(`page-${page}`);
   activeSec.classList.remove("page-enter");
   if (changed && !document.getElementById("helpModal")?.classList.contains("open")) {
@@ -49,6 +50,7 @@ const HELP_TOUR_STEPS = [
   { page: "entry", target: "#btnClearDay", title: "ล้างข้อมูลวันนี้", text: "ใช้เฉพาะเมื่อต้องการล้างข้อมูลของวันที่เลือกและยกเลิกสถานะยืนยัน ไม่จำเป็นต้องกดในงานปกติ" },
   { page: "export", target: "#exportFormatV5", title: "เลือกรูปแบบรายงาน", text: "เมื่อยืนยันสำเร็จ ระบบพามาหน้าส่งออกของวันนั้นอัตโนมัติ เลือกรูปแบบ JPG (ค่าเริ่มต้น), PDF หรือ Excel ได้" },
   { page: "export", target: "#btnDownloadReportV5", title: "ดาวน์โหลดรายงาน", text: "ระบบสร้างตัวอย่างรายงานหลังยืนยันสำเร็จ แตะดูตัวอย่าง (ไอคอนรูปตา) เพื่อตรวจ แล้วกดดาวน์โหลด หากแก้ข้อมูลให้ยืนยันใหม่เพื่อสร้างตัวอย่างล่าสุด" },
+  { page: "history", target: "#historyCampaignTitleV20", title: "ดูประวัติรอบเทศกาล", text: "เลือกเทศกาลและปีจากด้านบน แล้วเปิดดูข้อมูลที่ยืนยันแล้วของแต่ละวัน เมื่อครบทุกวันและจบรอบจะแสดงสถานะจบรอบแล้ว" },
   { page: "settings", target: "#festivalDateRangeContext", title: "กำหนดช่วงเทศกาล", text: "แตะวันที่เริ่มต้นและวันที่สิ้นสุดในแถวเดียวกันเพื่อเลือกจากปฏิทินภาษาไทย ปี พ.ศ. แล้วกำหนดกำลังพลและทรัพยากรตั้งต้น ระบบใช้เวลาไทย" },
   { page: "settings", target: "#brandNameContext", title: "ตั้งค่าชื่อและธีม", text: "กรอกชื่อระบบและชื่อหน่วยงานในแถวเดียวกัน ชื่อหน่วยงานใช้ในรายงาน แนบโลโก้ และเลือกธีมเทศกาลหรือปิดสวิตช์เพื่อใช้ธีมสีพื้นฐานได้" }
 ];
