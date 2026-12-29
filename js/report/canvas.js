@@ -2,8 +2,8 @@
 // PIXEL-EXACT CANVAS REPORT RENDERER (TH SarabunPSK — 1806x2630)
 // =========================================================================
 function renderReportCanvas() {
-  const c = getActiveCampaign();
-  const days = getDayList(c);
+  const c=committedCampaignV3();
+  const days = getDayList(c);if(!days[c.selectedDay])return null;
   const firstDay = days[0];
   const lastDay = days[days.length - 1];
   const idx = c.selectedDay;

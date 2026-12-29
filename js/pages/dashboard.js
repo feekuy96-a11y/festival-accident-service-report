@@ -1,10 +1,13 @@
 
 // Render Dashboard KPI + Charts
+let lastDashboardRenderV3="";
 function renderDashboard() {
-  applyFestivalVibe(store.activeFestival);
-  const c = getActiveCampaign();
+  const c=committedCampaignV3();if(!c)return;
   const days = getDayList(c);
-  const dayInfo = days[c.selectedDay];
+  const dayInfo = days[c.selectedDay];if(!dayInfo)return;
+  const signature=JSON.stringify([campaignKey(store.activeFestival,store.activeYearBE),c.startDate,c.endDate,c.selectedDay,c.base,c.records,brand.theme,brand.autoFestivalTheme,brand.nyPalette,brand.skPalette]);
+  if(signature===lastDashboardRenderV3&&trendChartInstance&&unitChartInstance)return;lastDashboardRenderV3=signature;applyFestivalVibe(store.activeFestival);
+  const selected=[dayInfo],elapsed=days.slice(0,c.selectedDay+1),dailyMetric=k=>metricStatV3(c,selected,k),cumMetric=k=>metricStatV3(c,elapsed,k),unitMetric=(k,i)=>metricStatV3(c,elapsed,k,i),fmt=metricTextV3;
   const daily = computeDayTotals(c, dayInfo.iso);
   const cum = computeCumulative(c, days, c.selectedDay);
 
@@ -18,14 +21,14 @@ function renderDashboard() {
   if (hTitle) hTitle.textContent = `${store.activeFestival} ปี ${store.activeYearBE}`;
   if (hSub) hSub.textContent = `${days[0].full} ถึง ${days[days.length - 1].full}`;
 
-  animateCount("kpiAccCum", cum.event);
-  document.getElementById("kpiAccDay").textContent = `${daily.event.toLocaleString("en-US")} ครั้ง`;
-  animateCount("kpiDeadCum", cum.dead);
-  document.getElementById("kpiDeadDay").textContent = `${daily.dead.toLocaleString("en-US")} ราย`;
-  animateCount("kpiHurtCum", cum.hurt);
-  document.getElementById("kpiHurtDay").textContent = `${daily.hurt.toLocaleString("en-US")} ราย`;
-  animateCount("kpiSvcCum", cum.svcTotalAll);
-  document.getElementById("kpiSvcDay").textContent = `+${daily.svcTotalAll.toLocaleString("en-US")}`;
+  document.getElementById("kpiAccCum").textContent=fmt(cumMetric("event"));
+  document.getElementById("kpiAccDay").textContent = `${fmt(dailyMetric("event"))} ครั้ง`;
+  document.getElementById("kpiDeadCum").textContent=fmt(cumMetric("dead"));
+  document.getElementById("kpiDeadDay").textContent = `${fmt(dailyMetric("dead"))} ราย`;
+  document.getElementById("kpiHurtCum").textContent=fmt(cumMetric("hurt"));
+  document.getElementById("kpiHurtDay").textContent = `${fmt(dailyMetric("hurt"))} ราย`;
+  document.getElementById("kpiSvcCum").textContent=fmt(cumMetric("svcTotalAll"));
+  document.getElementById("kpiSvcDay").textContent = `+${fmt(dailyMetric("svcTotalAll"))}`;
   const bAcc = document.getElementById("kpiAccBadge");
   const bDead = document.getElementById("kpiDeadBadge");
   const bHurt = document.getElementById("kpiHurtBadge");
@@ -33,10 +36,10 @@ function renderDashboard() {
   if (bDead) bDead.classList.toggle("kpi-pulse-red", daily.dead > 0);
   if (bHurt) bHurt.classList.toggle("kpi-pulse-blue", daily.hurt > 0);
 
-  document.getElementById("resStaff").textContent = toNum(c.base.staff).toLocaleString("en-US");
-  document.getElementById("resCenter").textContent = toNum(c.base.center).toLocaleString("en-US");
-  document.getElementById("resToilet").textContent = toNum(c.base.toilet).toLocaleString("en-US");
-  document.getElementById("resTruck").textContent = toNum(c.base.truck).toLocaleString("en-US");
+  document.getElementById("resStaff").textContent = knownMetricV3(c.base.staff)?Number(c.base.staff).toLocaleString("en-US"):"—";
+  document.getElementById("resCenter").textContent = knownMetricV3(c.base.center)?Number(c.base.center).toLocaleString("en-US"):"—";
+  document.getElementById("resToilet").textContent = knownMetricV3(c.base.toilet)?Number(c.base.toilet).toLocaleString("en-US"):"—";
+  document.getElementById("resTruck").textContent = knownMetricV3(c.base.truck)?Number(c.base.truck).toLocaleString("en-US"):"—";
 
   // Unit Summary Table
   const curAcc = (c.records[dayInfo.iso] || emptyDay()).acc;
@@ -46,23 +49,23 @@ function renderDashboard() {
     return `
       <tr class="hover:bg-white/45 transition-colors">
         <td class="px-5 py-3 font-medium text-obsidian-900">${u}</td>
-        <td class="px-3 py-3 text-center font-num text-slate-600">${dashOrVal(dRow.event)}</td>
-        <td class="px-3 py-3 text-center font-num font-semibold text-obsidian-900">${dashOrNum(cu.event)}</td>
-        <td class="px-3 py-3 text-center font-num text-rose-800">${dashOrVal(dRow.dead)}</td>
-        <td class="px-3 py-3 text-center font-num font-semibold text-rose-900">${dashOrNum(cu.dead)}</td>
-        <td class="px-3 py-3 text-center font-num text-slate-600">${dashOrVal(dRow.hurt)}</td>
-        <td class="px-3 py-3 text-center font-num font-semibold text-obsidian-900">${dashOrNum(cu.hurt)}</td>
+        <td class="px-3 py-3 text-center font-num text-slate-600">${fmt(metricStatV3(c,selected,"event",ui))}</td>
+        <td class="px-3 py-3 text-center font-num font-semibold text-obsidian-900">${fmt(unitMetric("event",ui))}</td>
+        <td class="px-3 py-3 text-center font-num text-rose-800">${fmt(metricStatV3(c,selected,"dead",ui))}</td>
+        <td class="px-3 py-3 text-center font-num font-semibold text-rose-900">${fmt(unitMetric("dead",ui))}</td>
+        <td class="px-3 py-3 text-center font-num text-slate-600">${fmt(metricStatV3(c,selected,"hurt",ui))}</td>
+        <td class="px-3 py-3 text-center font-num font-semibold text-obsidian-900">${fmt(unitMetric("hurt",ui))}</td>
       </tr>
     `;
   }).join("") + `
     <tr class="bg-white/55 font-semibold text-obsidian-900 border-t border-champagne-400/35">
       <td class="px-5 py-3">รวมทั้งหมด</td>
-      <td class="px-3 py-3 text-center font-num">${daily.event.toLocaleString("en-US")}</td>
-      <td class="px-3 py-3 text-center font-num text-champagne-600">${cum.event.toLocaleString("en-US")}</td>
-      <td class="px-3 py-3 text-center font-num text-rose-900">${daily.dead.toLocaleString("en-US")}</td>
-      <td class="px-3 py-3 text-center font-num text-rose-900">${cum.dead.toLocaleString("en-US")}</td>
-      <td class="px-3 py-3 text-center font-num">${daily.hurt.toLocaleString("en-US")}</td>
-      <td class="px-3 py-3 text-center font-num">${cum.hurt.toLocaleString("en-US")}</td>
+      <td class="px-3 py-3 text-center font-num">${fmt(dailyMetric("event"))}</td>
+      <td class="px-3 py-3 text-center font-num text-champagne-600">${fmt(cumMetric("event"))}</td>
+      <td class="px-3 py-3 text-center font-num text-rose-900">${fmt(dailyMetric("dead"))}</td>
+      <td class="px-3 py-3 text-center font-num text-rose-900">${fmt(cumMetric("dead"))}</td>
+      <td class="px-3 py-3 text-center font-num">${fmt(dailyMetric("hurt"))}</td>
+      <td class="px-3 py-3 text-center font-num">${fmt(cumMetric("hurt"))}</td>
     </tr>
   `;
 
@@ -79,23 +82,23 @@ function renderDashboard() {
               <span class="w-1.5 h-1.5 rounded-full ${hasAny ? "bg-orange-500" : "bg-slate-300"} shrink-0"></span>
               <span class="text-[13px] font-semibold text-obsidian-900 truncate">${u}</span>
             </div>
-            <span class="text-[10.5px] font-medium font-num text-slate-500 shrink-0">สะสม ${cu.event} เหตุ</span>
+            <span class="text-[10.5px] font-medium font-num text-slate-500 shrink-0">สะสม ${fmt(unitMetric("event",ui))} เหตุ</span>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div class="rounded-xl bg-orange-50/80 border border-orange-200/60 py-1.5 px-2 text-center">
               <div class="text-[10px] font-semibold text-orange-700/90">อุบัติเหตุ</div>
-              <div class="text-[15px] font-bold font-num text-obsidian-900 leading-tight">${dashOrNum(cu.event)}</div>
-              <div class="text-[9.5px] font-num text-slate-500">วันนี้ ${dashOrVal(dRow.event)}</div>
+              <div class="text-[15px] font-bold font-num text-obsidian-900 leading-tight">${fmt(unitMetric("event",ui))}</div>
+              <div class="text-[9.5px] font-num text-slate-500">วันนี้ ${fmt(metricStatV3(c,selected,"event",ui))}</div>
             </div>
             <div class="rounded-xl bg-rose-50/80 border border-rose-200/60 py-1.5 px-2 text-center">
               <div class="text-[10px] font-semibold text-rose-700/90">เสียชีวิต</div>
-              <div class="text-[15px] font-bold font-num text-rose-900 leading-tight">${dashOrNum(cu.dead)}</div>
-              <div class="text-[9.5px] font-num text-slate-500">วันนี้ ${dashOrVal(dRow.dead)}</div>
+              <div class="text-[15px] font-bold font-num text-rose-900 leading-tight">${fmt(unitMetric("dead",ui))}</div>
+              <div class="text-[9.5px] font-num text-slate-500">วันนี้ ${fmt(metricStatV3(c,selected,"dead",ui))}</div>
             </div>
             <div class="rounded-xl bg-blue-50/80 border border-blue-200/60 py-1.5 px-2 text-center">
               <div class="text-[10px] font-semibold text-blue-700/90">บาดเจ็บ</div>
-              <div class="text-[15px] font-bold font-num text-obsidian-900 leading-tight">${dashOrNum(cu.hurt)}</div>
-              <div class="text-[9.5px] font-num text-slate-500">วันนี้ ${dashOrVal(dRow.hurt)}</div>
+              <div class="text-[15px] font-bold font-num text-obsidian-900 leading-tight">${fmt(unitMetric("hurt",ui))}</div>
+              <div class="text-[9.5px] font-num text-slate-500">วันนี้ ${fmt(metricStatV3(c,selected,"hurt",ui))}</div>
             </div>
           </div>
         </div>
@@ -106,29 +109,30 @@ function renderDashboard() {
         <div class="grid grid-cols-3 gap-2">
           <div class="rounded-xl bg-orange-100/80 py-1.5 px-2 text-center">
             <div class="text-[10px] font-semibold text-orange-800">อุบัติเหตุ</div>
-            <div class="text-[15px] font-bold font-num text-orange-950 leading-tight">${cum.event.toLocaleString("en-US")}</div>
-            <div class="text-[9.5px] font-num text-orange-800/80">วันนี้ ${daily.event.toLocaleString("en-US")}</div>
+            <div class="text-[15px] font-bold font-num text-orange-950 leading-tight">${fmt(cumMetric("event"))}</div>
+            <div class="text-[9.5px] font-num text-orange-800/80">วันนี้ ${fmt(dailyMetric("event"))}</div>
           </div>
           <div class="rounded-xl bg-rose-100/80 py-1.5 px-2 text-center">
             <div class="text-[10px] font-semibold text-rose-800">เสียชีวิต</div>
-            <div class="text-[15px] font-bold font-num text-rose-950 leading-tight">${cum.dead.toLocaleString("en-US")}</div>
-            <div class="text-[9.5px] font-num text-rose-800/80">วันนี้ ${daily.dead.toLocaleString("en-US")}</div>
+            <div class="text-[15px] font-bold font-num text-rose-950 leading-tight">${fmt(cumMetric("dead"))}</div>
+            <div class="text-[9.5px] font-num text-rose-800/80">วันนี้ ${fmt(dailyMetric("dead"))}</div>
           </div>
           <div class="rounded-xl bg-blue-100/80 py-1.5 px-2 text-center">
             <div class="text-[10px] font-semibold text-blue-800">บาดเจ็บ</div>
-            <div class="text-[15px] font-bold font-num text-blue-950 leading-tight">${cum.hurt.toLocaleString("en-US")}</div>
-            <div class="text-[9.5px] font-num text-blue-800/80">วันนี้ ${daily.hurt.toLocaleString("en-US")}</div>
+            <div class="text-[15px] font-bold font-num text-blue-950 leading-tight">${fmt(cumMetric("hurt"))}</div>
+            <div class="text-[9.5px] font-num text-blue-800/80">วันนี้ ${fmt(dailyMetric("hurt"))}</div>
           </div>
         </div>
       </div>
     `;
   }
 
-  // Charts (Civic Luxury Glass palette)
+  // Charts load only when the dashboard has a valid visible scope.
+  if(typeof Chart==="undefined"){ensureFeatureLibraryV3("chart").then(()=>{if(currentPage==="dashboard")renderDashboard();}).catch(()=>{});return;}
   if (typeof Chart !== "undefined") {
     const labels = days.map(d => d.short);
-    const accData = days.map(d => computeDayTotals(c, d.iso).event);
-    const svcData = days.map(d => computeDayTotals(c, d.iso).svcTotalAll);
+    const accData = days.map(d=>{const t=metricStatV3(c,[d],"event");return t.complete?t.sum:null});
+    const svcData = days.map(d=>{const t=metricStatV3(c,[d],"svcTotalAll");return t.complete?t.sum:null});
 
     const trendCtx = document.getElementById("trendChart").getContext("2d");
     if (trendChartInstance) trendChartInstance.destroy();
@@ -189,9 +193,9 @@ function renderDashboard() {
       data: {
         labels: UNITS.map(u => u.replace("หมวดทางหลวง", "หมวดฯ ")),
         datasets: [
-          { label: "อุบัติเหตุ", data: cum.byUnit.map(x => x.event), backgroundColor: "#FF6B00", hoverBackgroundColor: "#FF8533", borderRadius: 6 },
-          { label: "บาดเจ็บ", data: cum.byUnit.map(x => x.hurt), backgroundColor: "#0091FF", hoverBackgroundColor: "#33A7FF", borderRadius: 6 },
-          { label: "เสียชีวิต", data: cum.byUnit.map(x => x.dead), backgroundColor: "#FF2442", hoverBackgroundColor: "#FF4D66", borderRadius: 6 }
+          { label: "อุบัติเหตุ", data: UNITS.map((_,i)=>{const t=unitMetric("event",i);return t.complete?t.sum:null}), backgroundColor: "#FF6B00", hoverBackgroundColor: "#FF8533", borderRadius: 6 },
+          { label: "บาดเจ็บ", data: UNITS.map((_,i)=>{const t=unitMetric("hurt",i);return t.complete?t.sum:null}), backgroundColor: "#0091FF", hoverBackgroundColor: "#33A7FF", borderRadius: 6 },
+          { label: "เสียชีวิต", data: UNITS.map((_,i)=>{const t=unitMetric("dead",i);return t.complete?t.sum:null}), backgroundColor: "#FF2442", hoverBackgroundColor: "#FF4D66", borderRadius: 6 }
         ]
       },
       options: {

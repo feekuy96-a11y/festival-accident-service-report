@@ -10,8 +10,8 @@ function thaiNowParts(now=new Date()){
 function toIsoDate(d) { return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`; }
 function parseIsoDate(iso) {
   const parts = String(iso).split("-").map(Number);
-  if (parts.length !== 3 || parts.some(isNaN)) return new Date(Date.UTC(2026, 11, 26));
-  return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso)) || parts.length !== 3 || parts.some(isNaN)) return new Date(NaN);
+  const d=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));return toIsoDate(d)===iso?d:new Date(NaN);
 }
 function fmtThaiFull(d) { return `${d.getUTCDate()} ${TH_MONTHS_FULL[d.getUTCMonth()]} ${d.getUTCFullYear() + 543}`; }
 function fmtThaiShort(d) { return `${d.getUTCDate()} ${TH_MONTHS_SHORT[d.getUTCMonth()]} ${String(d.getUTCFullYear() + 543).slice(-2)}`; }
@@ -32,28 +32,17 @@ function emptyDay() {
     acc: UNITS.map(() => ({ event: "", dead: "", hurt: "" }))
   };
 }
-function createEmptyCampaign(festival, yearBE) {
-  const def = getDefaultDates(festival, yearBE);
-  return {
-    startDate: def.start,
-    endDate: def.end,
-    selectedDay: festival === "เทศกาลปีใหม่" && Number(yearBE) === 2570 ? 1 : 0,
-    base: { staff: 55, center: 1, toilet: 5, truck: 8 },
-    records: {}
-  };
+function createEmptyCampaign(festival,yearBE){
+ return {startDate:"",endDate:"",selectedDay:0,base:{staff:"",center:"",toilet:"",truck:""},records:{}};
 }
+function isGeneratedMockConfigV3(c,id){const cut=id.lastIndexOf('_'),d=getDefaultDates(id.slice(0,cut),Number(id.slice(cut+1)));return !c.configUpdatedAt&&!c.configRevision&&c.startDate===d.start&&c.endDate===d.end&&['staff','center','toilet','truck'].every((k,i)=>String(c.base?.[k])===String([55,1,5,8][i]));}
 function loadStore() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.campaigns && parsed.activeFestival && parsed.activeYearBE) {
-        if (!parsed._staff55Migrated) {
-          Object.values(parsed.campaigns).forEach(camp => {
-            if (camp && camp.base && Number(camp.base.staff) === 54) camp.base.staff = 55;
-          });
-          parsed._staff55Migrated = true;
-        }
+        for(const [id,camp] of Object.entries(parsed.campaigns)){if(camp&&isGeneratedMockConfigV3(camp,id)){camp.startDate="";camp.endDate="";camp.base={staff:"",center:"",toilet:"",truck:""};camp.selectedDay=0;}}
         return parsed;
       }
     }
@@ -76,7 +65,7 @@ function getActiveCampaign() {
 function getDayList(campaign) {
   const start = parseIsoDate(campaign.startDate);
   let end = parseIsoDate(campaign.endDate);
-  if (end < start) end = new Date(start.getTime());
+  if (!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<start)return [];
   const list = [];
   let cur = new Date(start.getTime());
   let idx = 0;
@@ -103,11 +92,7 @@ function ensureRecord(campaign, iso) {
 function hasDayData(campaign, iso) {
   const r = campaign.records[iso];
   if (!r) return false;
-  if (r.confirmedEmpty === true) return true;
-  const s = r.svc || {};
-  const anySvc = [s.centerUser, s.restCount, s.restUser, s.allCount, s.allUser, s.toiletUser, s.truckHelp].some(v => v !== "" && Number(v) > 0);
-  const anyAcc = (r.acc || []).some(u => Number(u.event) > 0 || Number(u.dead) > 0 || Number(u.hurt) > 0);
-  return anySvc || anyAcc;
+  return completeReportRecordV3(r);
 }
 
 function toNum(v) {
@@ -119,7 +104,7 @@ function dashOrNum(n) { return n > 0 ? n.toLocaleString("en-US") : "-"; }
 function dashOrVal(v) {
   if (v === "" || v === null || v === undefined) return "-";
   const n = Number(v);
-  return Number.isFinite(n) && n > 0 ? n.toLocaleString("en-US") : "-";
+  return Number.isFinite(n) && n >= 0 ? n.toLocaleString("en-US") : "-";
 }
 function excelNumOrDash(v) {
   if (v === "" || v === null || v === undefined) return "-";
@@ -163,3 +148,17 @@ function computeCumulative(campaign, days, upToIdx) {
   }
   return { event, dead, hurt, svcPoint, toilet, truckHelp, restUser, svcTotalAll, byUnit };
 }
+
+// UI evidence distinguishes verified blank/unknown from actual explicit zero and positive partial totals.
+function knownMetricV3(v){return v!==""&&v!==null&&v!==undefined&&Number.isFinite(Number(v))&&Number(v)>=0;}
+function metricStatV3(c,days,field,unit=null){
+ let sum=0,known=0,total=0;
+ for(const day of days){const r=c.records[day.iso];let vals;
+ if(field==="svcTotalAll")vals=["centerUser","allUser","toiletUser","truckHelp","restUser"].map(k=>r?.svc?.[k]);
+ else vals=unit===null?UNITS.map((_,i)=>r?.acc?.[i]?.[field]):[r?.acc?.[unit]?.[field]];
+ for(const value of vals){total++;if(knownMetricV3(value)){known++;sum+=Number(value);}else if(r?.confirmedEmpty===true){known++;}}
+ }return {sum,known,total,complete:total>0&&known===total};
+}
+function metricTextV3(st){return st.complete?st.sum.toLocaleString("en-US"):st.sum>0?"≥"+st.sum.toLocaleString("en-US"):"—";}
+function completeReportRecordV3(r){if(!r)return false;const all=[...['centerUser','restCount','restUser','allCount','allUser','toiletUser','truckHelp'].map(k=>r.svc?.[k]),...UNITS.flatMap((_,i)=>['event','dead','hurt'].map(k=>r.acc?.[i]?.[k]))];if(r.confirmedEmpty===true)return all.every(v=>!knownMetricV3(v)||Number(v)===0);return all.every(v=>knownMetricV3(v));}
+function reportDayKnownV3(c,day){return !!day&&completeReportRecordV3(c.records[day.iso]);}

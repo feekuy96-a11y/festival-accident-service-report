@@ -1,56 +1,32 @@
-function syncAllUI() {
-  const c = getActiveCampaign();
-  const days = getDayList(c);
-  if (c.selectedDay >= days.length) c.selectedDay = days.length - 1;
-  if (c.selectedDay < 0) c.selectedDay = 0;
-  const dayInfo = days[c.selectedDay];
-  const rangeShort = `${days[0].short} – ${days[days.length - 1].short}`;
-
-  // Sidebar & Header
-  document.getElementById("quickCampaignSelect").value = store.activeFestival;
-  document.getElementById("quickYearSelect").value = String(store.activeYearBE);
-
-  // Settings fields
-  document.getElementById("festivalSelect").value = store.activeFestival;
-  document.getElementById("yearSelect").value = String(store.activeYearBE);
-  document.getElementById("startDateInput").value = c.startDate;
-  document.getElementById("endDateInput").value = c.endDate;
-  document.getElementById("totalDaysBadge").textContent = `รวม ${days.length} วัน`;
-  document.getElementById("baseStaff").value = c.base.staff;
-  document.getElementById("baseCenter").value = c.base.center;
-  document.getElementById("baseToilet").value = c.base.toilet;
-  document.getElementById("baseTruck").value = c.base.truck;
-
-  // Entry page
-  document.getElementById("entryDateHeading").textContent = `${dayInfo.label} — ${dayInfo.full}`;
-  renderDayPills("entryDayPills", c, days);
-  updatePrevNextButtons(c, days);
-
-  const curRec = c.records[dayInfo.iso] || emptyDay();
-  syncConfirmEmptyBtn(curRec);
-  document.getElementById("svcCenterUser").value = curRec.svc.centerUser;
-  document.getElementById("svcRestCount").value = curRec.svc.restCount;
-  document.getElementById("svcRestUser").value = curRec.svc.restUser;
-  document.getElementById("svcAllCount").value = curRec.svc.allCount;
-  document.getElementById("svcAllUser").value = curRec.svc.allUser;
-  document.getElementById("svcToiletUser").value = curRec.svc.toiletUser;
-  document.getElementById("svcTruckHelp").value = curRec.svc.truckHelp;
-
-  const daily = computeDayTotals(c, dayInfo.iso);
-  document.getElementById("entryDayAccTotalBadge").textContent = `รวม ${daily.event} ครั้ง`;
-
-  document.querySelectorAll("#accidentInputBody input, #accidentInputBodyMobile input").forEach(inp => {
-    inp.value = curRec.acc[Number(inp.dataset.ui)][inp.dataset.field];
-  });
-  validateAccidentRows(curRec);
-
-  // Export filename preview
-  document.getElementById("exportFilenamePreview").textContent = getBaseFileName(dayInfo);
-
-  if (currentPage === "dashboard") renderDashboard();
-  if (currentPage === "export") renderReportCanvas();
+function syncAllUI(){
+ const c=getActiveCampaign(),days=getDayList(c);if(c.selectedDay>=days.length)c.selectedDay=Math.max(0,days.length-1);if(c.selectedDay<0)c.selectedDay=0;
+ const selectedDate=days.findIndex(d=>d.iso===c.selectedDateV3);if(selectedDate>=0)c.selectedDay=selectedDate;
+ const dayInfo=days[c.selectedDay];
+ document.getElementById("quickCampaignSelect").value=store.activeFestival;document.getElementById("quickYearSelect").value=String(store.activeYearBE);
+ if(currentPage==="settings"){
+  document.getElementById("festivalSelect").value=store.activeFestival;document.getElementById("yearSelect").value=String(store.activeYearBE);
+  document.getElementById("startDateInput").value=c.startDate;document.getElementById("endDateInput").value=c.endDate;
+  document.getElementById("totalDaysBadge").textContent=days.length?"รวม "+days.length+" วัน":"—";
+  for(const [id,k] of [["baseStaff","staff"],["baseCenter","center"],["baseToilet","toilet"],["baseTruck","truck"]])document.getElementById(id).value=c.base[k];
+ }else if(currentPage==="entry"){
+  const canEdit=!!dayInfo&&(!isApiEnabled()||_scopeStatusV2.get(activeCampaignIdV3())?.verified===true);
+  for(const el of document.querySelectorAll("#accidentInputBody input,#accidentInputBodyMobile input,#page-entry input"))el.disabled=!canEdit;
+  for(const id of ["btnConfirmEmptyDay","btnClearDay","btnPrevDay","btnNextDay"])document.getElementById(id).disabled=!canEdit;
+  if(!dayInfo){document.getElementById("entryDateHeading").textContent="ยังไม่ได้กำหนดช่วงวัน";document.getElementById("entryDayPills").textContent="";document.getElementById("entryDayAccTotalBadge").textContent="—";document.getElementById("entryProgressBadge").textContent="—";for(const el of document.querySelectorAll("#accidentInputBody input,#accidentInputBodyMobile input,#page-entry input"))el.value="";validateAccidentRows(emptyDay());}
+  else{
+   document.getElementById("entryDateHeading").textContent=dayInfo.label+" • "+dayInfo.full;renderDayPills("entryDayPills",c,days);updatePrevNextButtons(c,days);
+   const curRec=c.records[dayInfo.iso]||emptyDay();syncConfirmEmptyBtn(curRec);
+   for(const [id,k] of [["svcCenterUser","centerUser"],["svcRestCount","restCount"],["svcRestUser","restUser"],["svcAllCount","allCount"],["svcAllUser","allUser"],["svcToiletUser","toiletUser"],["svcTruckHelp","truckHelp"]])document.getElementById(id).value=curRec.svc[k];
+   document.getElementById("entryDayAccTotalBadge").textContent="รวม "+metricTextV3(metricStatV3(c,[dayInfo],"event"))+" ครั้ง";
+   document.querySelectorAll("#accidentInputBody input, #accidentInputBodyMobile input").forEach(inp=>{inp.value=curRec.acc[Number(inp.dataset.ui)][inp.dataset.field];});validateAccidentRows(curRec);
+  }
+ }else if(currentPage==="dashboard"){renderDashboard();}
+ else if(currentPage==="export"){
+  const report=committedCampaignV3(),reportDay=report&&getDayList(report)[report.selectedDay];document.getElementById("exportFilenamePreview").textContent=reportDay?getBaseFileName(reportDay):"—";
+  if(reportReadyV3()){if(reportAssetsLoadedV3)renderReportCanvas();else preloadAssetsAndFont().catch(()=>{});}
+ }
+ renderRemoteHoldV2();
 }
-
 
 const FESTIVAL_PALETTES = {
   newyear: [

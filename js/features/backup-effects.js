@@ -2,14 +2,18 @@
 async function runWithExportLock(btnId, fn) {
   const btn = document.getElementById(btnId);
   if (!btn || btn.dataset.busy === "1") return;
-  if(typeof campaignScopeV2==="function"&&campaignScopeV2().blocked){renderRemoteHoldV2();return;}
+  if(typeof reportReadyV3==="function"&&!reportReadyV3()){renderRemoteHoldV2();return;}
+  const campaignId=activeCampaignIdV3(),report=committedCampaignV3(),day=report&&getDayList(report)[report.selectedDay]?.iso,signature=reportSignatureV3();
   btn.dataset.busy = "1";
   btn.disabled = true;
   const origHtml = btn.innerHTML;
   btn.innerHTML = `<span class="btn-spinner"></span><span>กำลังสร้าง...</span>`;
   try {
-    await fn();
-  } finally {
+    await preloadAssetsAndFont();
+    if(btnId==="btnExportExcel")await ensureFeatureLibraryV3("excel");else if(btnId==="btnExportPdf")await ensureFeatureLibraryV3("pdf");
+    if(activeCampaignIdV3()!==campaignId||getDayList(committedCampaignV3()||getActiveCampaign())[(committedCampaignV3()||getActiveCampaign()).selectedDay]?.iso!==day||!reportReadyV3()||reportSignatureV3()!==signature){showToast("รอบหรือวันรายงานเปลี่ยน กรุณาเลือกส่งออกอีกครั้ง");return;}
+    await fn({campaignId,day,signature});
+  } catch(e){showToast("ยังโหลดเครื่องมือรายงานไม่ได้ กรุณาลองใหม่");} finally {
     btn.innerHTML = origHtml;
     btn.disabled = false;
     btn.dataset.busy = "0";

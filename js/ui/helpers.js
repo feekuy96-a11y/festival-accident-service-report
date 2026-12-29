@@ -15,10 +15,10 @@ function closeConfirmModal() {
 }
 
 // Strict non-negative integer sanitizer
-function sanitizeIntInput(el) {
-  const cleaned = String(el.value || "").replace(/[^0-9]/g, "");
-  if (el.value !== cleaned) el.value = cleaned;
-  return cleaned;
+function sanitizeIntInput(el){
+ const v=String(el.value||"");if(v==="")return "";
+ if(!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v))||Number(v)>999999999){showToast("กรุณากรอกจำนวนเต็มตั้งแต่ 0 ขึ้นไป");return null;}
+ return v;
 }
 
 // Validate accident rows (dead/hurt > 0 while event == 0)
@@ -37,7 +37,7 @@ function validateAccidentRows(rec) {
     const totalEl = document.querySelector(`[data-unit-total="${idx}"]`);
     const dotEl = document.querySelector(`[data-unit-dot="${idx}"]`);
     if (totalEl) {
-      totalEl.textContent = `${ev} ครั้ง`;
+      totalEl.textContent = `${knownMetricV3(row.event)||rec.confirmedEmpty===true?ev:'\u2014'} ครั้ง`;
       totalEl.className = ev > 0
         ? "text-[10.5px] font-semibold font-num px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200/80 shrink-0"
         : "text-[10.5px] font-semibold font-num px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200/80 shrink-0";
