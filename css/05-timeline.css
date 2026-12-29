@@ -130,3 +130,32 @@
 #dashCurrentDateLabel {font-size:14px;}
 #dashCumDayBadgeWrap {font-size:11.5px;top:-19px;}
 @media(min-width:640px){#dashCurrentDateLabel{font-size:15px;}#dashCumDayBadgeWrap{font-size:12px;}}
+
+/* History page, matching the existing dashboard's shared surfaces and compact daily layout. */
+.history-cycle-status-v20{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:4px;min-width:0;}
+.history-held-node-v20{background:#fff4d4!important;border-color:#f59e0b!important;color:#92400e!important;}
+.history-day-v20{border-bottom:1px solid rgba(9,13,22,.09);padding:10px 0;min-width:0;}
+.history-day-v20:last-child{border-bottom:0;}
+.history-day-summary-v20{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;cursor:pointer;list-style:none;min-width:0;}
+.history-day-summary-v20::-webkit-details-marker{display:none;}
+.history-day-summary-v20::after{content:"⌄";grid-column:2;grid-row:1;color:var(--accent-text-dark,#475569);font-size:16px;line-height:1;}
+.history-day-v20[open]>.history-day-summary-v20::after{transform:rotate(180deg);}
+.history-day-info-v20{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.history-day-status-v20{font-size:11px;color:#64748b;}
+.history-day-status-v20.is-confirmed{color:#047857;font-weight:600;}
+.history-day-status-v20.is-held{color:#b45309;font-weight:600;}
+.history-day-metrics-v20{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;grid-column:1/-1;}
+.history-day-metric-v20,.history-data-cell-v20{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.history-day-detail-v20{display:flex;flex-direction:column;gap:11px;padding:12px 0 3px;border-top:1px solid rgba(9,13,22,.07);margin-top:9px;}
+.history-service-grid-v20{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.history-service-grid-v20 .history-data-cell-v20{padding:8px 10px;background:rgba(255,255,255,.6);border:1px solid rgba(9,13,22,.08);border-radius:12px;}
+.history-unit-grid-v20{display:flex;flex-direction:column;gap:6px;}
+.history-unit-row-v20{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr));align-items:center;gap:5px;padding:8px;background:rgba(255,255,255,.6);border:1px solid rgba(9,13,22,.08);border-radius:12px;}
+.history-report-btn-v20{align-self:flex-end;display:inline-flex;align-items:center;gap:5px;justify-content:center;}
+.history-report-btn-v20:disabled{opacity:.5;cursor:not-allowed;}
+.history-day-summary-v20:focus-visible{outline:2px solid var(--accent-2,#64748b);outline-offset:3px;border-radius:8px;}
+@media(min-width:768px){.history-day-summary-v20{grid-template-columns:minmax(140px,1.3fr) minmax(0,3fr) auto;}.history-day-metrics-v20{grid-column:2;grid-template-columns:repeat(4,minmax(0,1fr));}.history-day-summary-v20::after{grid-column:3;}.history-service-grid-v20{grid-template-columns:repeat(4,minmax(0,1fr));}}
+
+#historyScopeV20[hidden]+#historyContentV20{margin-top:0!important;}
+/* The history route shares the dashboard's first-card alignment. */
+#page-history{margin-top:0!important;}

@@ -87,7 +87,7 @@ function showDailySectionV6(key,{reveal=false}={}){
 function festivalEmojiV18(kind,key){
  const p='fest3d-'+key;
  if(kind==='edit'||kind==='export'){
-  const src=document.querySelector('.bottom-nav-item[data-page="'+(kind==='edit'?'entry':'export')+'"] .bottom-nav-emoji-v16');
+  const src=kind==='edit'?document.getElementById('festivalEditEmojiTemplateV20')?.content.querySelector('svg'):document.querySelector('.bottom-nav-item[data-page="export"] .bottom-nav-emoji-v16');
   return src?src.innerHTML.replaceAll('nav3d',p+'-'):'';
  }
  const grad=(name,a,b)=>`<linearGradient id="${p}-${name}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`, fill=name=>`url(#${p}-${name})`;

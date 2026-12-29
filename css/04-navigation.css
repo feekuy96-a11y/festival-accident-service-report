@@ -128,3 +128,16 @@ button:not(.nav-item):not(.bottom-nav-item)>svg:not(.entry-section-icon-v6){flex
 :is(#btnPrevDay,#btnNextDay)>svg.festival-emoji-v18{width:23px;height:23px;}
 
 #btnHelpModal>svg.festival-emoji-v18{width:25px;height:25px;}
+
+/* Five-tab Center FAB: keep the original liquid glass and the individual active tab cues. */
+.history-bottom-shell-v20{position:relative;isolation:isolate;background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+.history-bottom-shell-v20::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(255,255,255,.76);backdrop-filter:blur(28px) saturate(195%);-webkit-backdrop-filter:blur(28px) saturate(195%);border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 0 #fff,0 14px 36px -10px rgba(9,13,22,.22);-webkit-mask-image:radial-gradient(circle at 50% 1px,transparent 0 32px,#000 33px);mask-image:radial-gradient(circle at 50% 1px,transparent 0 32px,#000 33px);pointer-events:none;}
+.history-bottom-grid-v20{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;align-items:end;}
+.history-bottom-grid-v20>.bottom-nav-item{min-width:0;}
+.bottom-nav .center-fab-v20{position:relative;display:grid;place-items:center;justify-self:center;align-self:start;margin-top:-26px;width:54px;height:54px;border-radius:50%;padding:0!important;overflow:visible;z-index:2;}
+.center-fab-mark-v20{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,var(--shell-2,#334155),var(--shell-1,#1f2937));color:#fff;border:2px solid rgba(255,255,255,.92);box-shadow:0 8px 17px -4px var(--accent-shadow,#64748b),inset 0 2px 5px rgba(255,255,255,.23);}
+.center-fab-mark-v20 svg{width:31px;height:31px;filter:drop-shadow(0 2px 1px rgba(15,23,42,.2));}
+.bottom-nav .center-fab-v20::after{display:none;}
+.bottom-nav .center-fab-v20.active .center-fab-mark-v20{outline:3px solid var(--accent-1,#FDE047);outline-offset:1px;}
+.center-fab-v20:focus-visible{outline:2px solid var(--accent-2,#64748b);outline-offset:4px;}
+@media(max-width:359px){.history-bottom-grid-v20{gap:1px;}.history-bottom-grid-v20 .bottom-nav-item .bottom-icon-wrap{width:36px;}.bottom-nav .center-fab-v20,.center-fab-mark-v20{width:50px;height:50px;}.bottom-nav .center-fab-v20{margin-top:-23px;}}
