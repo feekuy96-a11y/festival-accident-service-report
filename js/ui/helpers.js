@@ -56,11 +56,11 @@ function validateAccidentRows(rec) {
 function syncConfirmEmptyBtn(rec){
  const btn=document.getElementById('btnConfirmEmptyDay'),label=document.getElementById('btnConfirmEmptyLabel'),clear=document.getElementById('btnClearDay');if(!btn||!label)return;
  const c=getActiveCampaign(),day=getDayList(c)[c.selectedDay],id=activeCampaignIdV3(),key=day?'day:'+id+':'+day.iso:null,q=isApiEnabled()?readQueue():{},pending=key?q[key]:null,held=key&&isApiEnabled()&&heldForKeyV3(key,q).length>0,verified=!isApiEnabled()||_scopeStatusV2.get(id)?.verified===true;
- const dirty=dailyDraftDirtyV4(rec),hasData=dailyNumericPresentV4(rec),hadSaved=!!day&&hasDayData(c,day.iso),saved=hadSaved&&!dirty,editing=hadSaved&&dirty,blocked=!day||!verified||held||!!pending;
+ const dirty=dailyDraftDirtyV4(rec),hasData=dailyNumericPresentV4(rec),hadSaved=!!day&&hasDayData(c,day.iso),saved=hadSaved&&!dirty,editing=hadSaved&&dirty,offline=isApiEnabled()&&navigator.onLine===false,retry=!!pending&&!held&&!offline&&!_syncInFlight&&_syncErrorsV3.has(key),blocked=!day||!verified||held||offline||!!pending&&!retry;
  btn.className=saved&&!blocked?'ripple-host min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11.5px] sm:text-xs font-semibold shadow-sm transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap':'ripple-host min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 rounded-xl border border-emerald-600/30 bg-emerald-50/80 hover:bg-emerald-100/80 text-[11.5px] sm:text-xs font-semibold text-emerald-800 transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap';
- label.textContent=held?'รอตรวจสอบ':pending?(dirty?'มีร่างใหม่ รอส่งรายการก่อน':pending.sent?'กำลังยืนยัน':'รอยืนยันออนไลน์'):saved?'ยืนยันแล้ว':editing?'ยืนยันการแก้ไข':hasData?'ยืนยันข้อมูล':'ยืนยันไม่มีข้อมูล';
+ label.textContent=held?'รอตรวจสอบ':offline?(saved?'ยืนยันแล้ว':'รอออนไลน์'):retry?'ลองส่งอีกครั้ง':pending?(dirty?'มีร่างใหม่ รอส่งรายการก่อน':pending.sent?'กำลังยืนยัน':'รอยืนยันออนไลน์'):saved?'ยืนยันแล้ว':editing?'ยืนยันการแก้ไข':hasData?'ยืนยันข้อมูล':'ยืนยันไม่มีข้อมูล';
  const icon=document.getElementById("dailyConfirmIconV6");if(icon){icon.innerHTML=editing&&!blocked?'<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4z"/>':'<polyline points="20 6 9 17 4 12"/>';}
- btn.disabled=blocked||saved;btn.setAttribute('aria-busy',pending&&!held?'true':'false');if(clear)clear.disabled=blocked;
+ btn.disabled=blocked||saved&&!retry;btn.setAttribute('aria-busy',pending&&!held&&!offline&&!retry?'true':'false');if(clear)clear.disabled=blocked||!!pending;
 }
 function refreshDailyConfirmV4(){if(currentPage!=='entry')return;const c=getActiveCampaign(),d=getDayList(c)[c.selectedDay];syncConfirmEmptyBtn(d?c.records[d.iso]||emptyDay():null);}
 
