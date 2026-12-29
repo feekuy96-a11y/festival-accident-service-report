@@ -99,3 +99,6 @@
 .thai-calendar-v19 :is(button,input,select):focus-visible,.thai-date-button-v19:focus-visible{outline:2px solid var(--accent-2,#476c9f);outline-offset:2px;}
 .thai-calendar-v19>[data-cancel]{display:block;width:100%;min-height:42px;margin-top:13px;border:1px solid var(--accent-border,#dbe1e9);background:#fff;border-radius:12px;font-weight:600;}
 @media(prefers-reduced-motion:reduce){.thai-calendar-grid-v19 button{transition:none;}}
+
+#brandNameContext > div{min-width:0;}
+@media(max-width:639px){#brandNameContext :is(#setSystemTitle,#setAgencyName){font-size:12px;padding-inline:8px;}}
