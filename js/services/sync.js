@@ -172,6 +172,7 @@ function enqueueLogoSync(fileName) {
 function markSyncedV2(key,item,revision){
  const d=item.data,c=store.campaigns[d.campaignId];
  if(item.action==="upsertDay"&&c?.records[d.reportDate]?.updatedAt===d.record.updatedAt){Object.assign(c.records[d.reportDate],{revision,syncSourceUpdatedAt:d.record.updatedAt});saveStore();}
+ if(item.action==="upsertDay"&&c&&d.campaignId===activeCampaignIdV3()&&currentPage==="entry")renderDayPills("entryDayPills",c,getDayList(c));
  if(item.action==="saveConfig"&&c?.configUpdatedAt===d.updatedAt){c.configRevision=revision;c.configSyncSource=d.updatedAt;saveStore();}
  if(item.action==="saveBrand"&&brand.updatedAt===d.updatedAt){brand.revision=revision;brand.syncSourceUpdatedAt=d.updatedAt;try{localStorage.setItem(BRAND_KEY,JSON.stringify(brand))}catch(e){}}
  if(item.action==="saveLogo"&&brand.logoUpdatedAt===d.updatedAt){brand.logoRevision=revision;brand.logoSyncSource=d.updatedAt;try{localStorage.setItem(BRAND_KEY,JSON.stringify(brand))}catch(e){}}

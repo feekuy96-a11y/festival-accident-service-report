@@ -89,10 +89,13 @@ function ensureRecord(campaign, iso) {
   if (!campaign.records[iso]) campaign.records[iso] = emptyDay();
   return campaign.records[iso];
 }
+// Timeline records a saved day, not the stricter official-report completeness gate.
 function hasDayData(campaign, iso) {
-  const r = campaign.records[iso];
-  if (!r) return false;
-  return completeReportRecordV3(r);
+  let r=campaign.records[iso];
+  if(isApiEnabled()){const scope=_scopeStatusV2.get(activeCampaignIdV3());if(!scope?.verified||scope.held?.includes(iso))return false;r=campaign.committedRecords?.[iso];if(typeof r?.revision!=="string"||!r.revision)return false;}
+  if(!r)return false;
+  if(r.confirmedEmpty===true)return true;
+  return ['centerUser','restCount','restUser','allCount','allUser','toiletUser','truckHelp'].some(k=>knownMetricV3(r.svc?.[k]))||UNITS.some((_,i)=>['event','dead','hurt'].some(k=>knownMetricV3(r.acc?.[i]?.[k])));
 }
 
 function toNum(v) {
