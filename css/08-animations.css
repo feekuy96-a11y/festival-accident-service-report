@@ -11,15 +11,17 @@
   0% { transform: translateX(-120%) skewX(-18deg); }
   100% { transform: translateX(220%) skewX(-18deg); }
 }
-.page-enter > * {
-  animation: fadeUpIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* One shared liquid-wave reveal for page changes, not each individual card. */
+@keyframes pageLiquidWave {
+  0% { clip-path: polygon(0 0, 0 0, 0 12%, 0 25%, 0 38%, 0 50%, 0 63%, 0 75%, 0 88%, 0 100%, 0 100%); opacity:.72; }
+  42% { clip-path: polygon(0 0, 44% 0, 54% 12%, 60% 25%, 54% 38%, 45% 50%, 39% 63%, 45% 75%, 55% 88%, 60% 100%, 0 100%); opacity:1; }
+  74% { clip-path: polygon(0 0, 84% 0, 93% 12%, 99% 25%, 94% 38%, 85% 50%, 80% 63%, 85% 75%, 94% 88%, 99% 100%, 0 100%); opacity:1; }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 12%, 100% 25%, 100% 38%, 100% 50%, 100% 63%, 100% 75%, 100% 88%, 100% 100%, 0 100%); opacity:1; }
 }
-.page-enter > *:nth-child(1) { animation-delay: 0ms; }
-.page-enter > *:nth-child(2) { animation-delay: 55ms; }
-.page-enter > *:nth-child(3) { animation-delay: 110ms; }
-.page-enter > *:nth-child(4) { animation-delay: 165ms; }
-.page-enter > *:nth-child(5) { animation-delay: 220ms; }
-.page-enter > *:nth-child(6) { animation-delay: 270ms; }
+.page-enter { animation: fadeUpIn .22s ease-out; }
+@supports (clip-path:polygon(0 0,100% 0,100% 100%,0 100%)) {
+  .page-enter { animation:pageLiquidWave .44s cubic-bezier(.22,.72,.24,1); }
+}
 
 .ripple-host {
   position: relative;
@@ -54,7 +56,7 @@
   transition-duration: 0.1s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-enter > *, .ripple-dot, .card-sheen:hover::after {
+  .page-enter, .ripple-dot, .card-sheen:hover::after {
     animation: none !important;
   }
   .kpi-card:active, .card-press:active {
