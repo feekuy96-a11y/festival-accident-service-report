@@ -225,7 +225,7 @@ function renderSyncStatusV3(){
  else if(scope?.cached)message="แสดงข้อมูลที่ยืนยันครั้งล่าสุด กำลังอัปเดต";
  else message="กำลังโหลดข้อมูลการตั้งค่าจริง";
  if(scope?.verified&&!scope.cached&&!scope.updating&&Number.isFinite(scope.verifiedAt))message+=" · ตรวจล่าสุด "+new Intl.DateTimeFormat("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(scope.verifiedAt))+" น.";
- bar.hidden=normalSuccess;bar.textContent=normalSuccess?"":message;renderConflictRecoveryV3();refreshDailyConfirmV4();
+ bar.hidden=normalSuccess;bar.textContent=normalSuccess?"":message;renderConflictRecoveryV3();refreshDailyConfirmV4();syncDailySaveProgressV12();
 }
 function invalidateScopeCacheV3(id){if(!id)return;try{const all=JSON.parse(localStorage.getItem(REMOTE_CACHE_KEY_V3)||"{}");delete all[id];localStorage.setItem(REMOTE_CACHE_KEY_V3,JSON.stringify(all));}catch(e){} _scopeMutationEpochV3.set(id,(_scopeMutationEpochV3.get(id)||0)+1);}
 function scheduleQueueV3(delay=400){if(_syncTimer)clearTimeout(_syncTimer);_syncTimer=setTimeout(flushSyncQueue,delay);}
@@ -334,7 +334,8 @@ function enqueueLogoSync(fileName) {
 function markSyncedV2(key,item,revision){
  const d=item.data,c=store.campaigns[d.campaignId];
  if(item.action==="upsertDay"&&c){const r=c.records[d.reportDate],m=r?._dailyDraftV4;if(r?.updatedAt===d.record.updatedAt){Object.assign(r,{revision,syncSourceUpdatedAt:d.record.updatedAt});if(!m?.dirty||m.submittedStamp===item.stamp)delete r._dailyDraftV4;saveStore();}else if(m?.dirty&&m.baseStamp===item.stamp){m.baseRevision=revision;m.baseStamp=null;r.revision=revision;saveStore();}}
- if(item.action==='upsertDay'&&item.dailyConfirmV4===true&&(d.record.confirmedEmpty===true||dailyNumericPresentV4(d.record))&&c?.records[d.reportDate]?.updatedAt===d.record.updatedAt&&!dailyDraftDirtyV4(c.records[d.reportDate])&&d.campaignId===activeCampaignIdV3()&&currentPage==='entry'&&getDayList(getActiveCampaign())[getActiveCampaign().selectedDay]?.iso===d.reportDate&&typeof showDailySaveSuccessV4==='function')showDailySaveSuccessV4({campaignId:d.campaignId,reportDate:d.reportDate,requestId:item.stamp});
+ if(item.action==='upsertDay'&&item.dailyConfirmV4===true)finishDailySaveProgressV12(d.campaignId,d.reportDate,item.stamp);
+ if(item.action==='upsertDay'&&item.dailyConfirmV4===true&&(d.record.confirmedEmpty===true||dailyNumericPresentV4(d.record))&&c?.records[d.reportDate]?.updatedAt===d.record.updatedAt&&!dailyDraftDirtyV4(c.records[d.reportDate])&&d.campaignId===activeCampaignIdV3()&&currentPage==='entry'&&getDayList(getActiveCampaign())[getActiveCampaign().selectedDay]?.iso===d.reportDate&&typeof showDailySaveSuccessV4==='function'){showDailySaveSuccessV4({campaignId:d.campaignId,reportDate:d.reportDate,requestId:item.stamp});scheduleDailyAutoExportV14(d.campaignId,d.reportDate,item.stamp,d.record.updatedAt);}
  if(item.action==="upsertDay"&&c&&d.campaignId===activeCampaignIdV3()&&currentPage==="entry")renderDayPills("entryDayPills",c,getDayList(c));
  if(item.action==="saveConfig"&&c?.configUpdatedAt===d.updatedAt){c.configRevision=revision;c.configSyncSource=d.updatedAt;saveStore();}
  if(item.action==="saveBrand"&&brand.updatedAt===d.updatedAt){brand.revision=revision;brand.syncSourceUpdatedAt=d.updatedAt;try{localStorage.setItem(BRAND_KEY,JSON.stringify(brand))}catch(e){}}

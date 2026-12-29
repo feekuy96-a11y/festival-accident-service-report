@@ -87,3 +87,14 @@ button:not(.nav-item):not(.bottom-nav-item)>svg:not(.entry-section-icon-v6){flex
 #btnClearDay.entry-clear-link-v7{min-height:40px;padding:5px 9px;border:0!important;border-radius:8px;font-size:11px;font-weight:500;text-decoration:underline;text-underline-offset:3px;}
 #btnClearDay.entry-clear-link-v7:disabled{opacity:.45;}
 @media(min-width:640px){.entry-primary-actions-v7{width:300px;flex:0 0 300px;}}
+
+/* Mobile tab Emoji Bounce: preserve existing icons, labels and navigation. */
+@keyframes bottom-icon-emoji-bounce {
+  0%,100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-5px) scale(1.10,.94); }
+  55% { transform: translateY(1px) scale(.98,1.05); }
+  78% { transform: translateY(-2px) scale(1.03,1); }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .bottom-nav-item.active .bottom-icon-wrap > svg { animation: bottom-icon-emoji-bounce .42s cubic-bezier(.22,1,.36,1); transform-origin: center; }
+}

@@ -685,46 +685,21 @@
     </nav>
   </div>
 
-  <!-- Guidance Modal (ALL explanations live strictly here) -->
-  <div id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" class="modal-backdrop fixed inset-0 z-[70] bg-obsidian-950/50 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="modal-panel w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl border border-white/80 shadow-2xl max-h-[86vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 bg-obsidian-900/95 text-white flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-3">
-          <span class="w-8 h-8 rounded-full bg-champagne-400/20 border border-champagne-400/40 flex items-center justify-center text-champagne-300">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.3-2.6 4"/><line x1="12" y1="17.2" x2="12.01" y2="17.2"/></svg>
-          </span>
-          <h2 id="helpModalTitle" class="text-base font-semibold">คำแนะนำการใช้งาน</h2>
-        </div>
-        <button id="btnCloseHelp" type="button" aria-label="ปิด" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+  <!-- Guided tour: non-mutating walkthrough of the existing interface -->
+  <div id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" aria-describedby="helpTourText" class="modal-backdrop guided-tour" hidden>
+    <div id="helpTourSpotlight" aria-hidden="true"></div>
+    <div id="helpTourPanel" class="guided-tour-panel">
+      <div class="guided-tour-heading">
+        <span id="helpTourCount" class="guided-tour-count" aria-live="polite"></span>
+        <button id="btnCloseHelp" type="button" aria-label="ปิดคู่มือ" class="guided-tour-close">×</button>
       </div>
-      <div class="p-6 overflow-y-auto space-y-5 text-[13px] text-slate-700 leading-relaxed">
-        <div>
-          <h3 class="text-sm font-semibold text-obsidian-900 mb-1.5">1. ไทม์ไลน์ความคืบหน้า (วันที่ 1 – วันที่ N)</h3>
-          <ul class="space-y-1 pl-4 list-disc">
-            <li><strong class="text-emerald-700">วงกลมสีเขียวพร้อมเครื่องหมาย ✓</strong> — บันทึกข้อมูลของวันนั้นแล้ว</li>
-            <li><strong class="text-emerald-700">เส้นเชื่อมสีเขียว</strong> — เชื่อมต่อระหว่างวันที่มีข้อมูลต่อเนื่องกัน ถ้าข้ามวันใดเส้นจะแสดงเป็นสีเทาเพื่อให้สังเกตง่าย</li>
-            <li><strong class="text-champagne-600">ขอบวงกลมสีทอง</strong> — วันที่กำลังเลือกดูหรือกรอกข้อมูลอยู่ในปัจจุบัน</li>
-          </ul>
-        </div>
-        <div class="pt-3 border-t border-obsidian-900/10">
-          <h3 class="text-sm font-semibold text-obsidian-900 mb-1.5">2. การนำทาง 4 หน้า & ปุ่มสลับวัน</h3>
-          <p>หน้ามือถือมีแถบกระจกฝ้าด้านล่าง 4 แท็บ (<strong>ภาพรวม / บันทึก / ส่งออก / ตั้งค่า</strong>) ในหน้าบันทึกมีปุ่ม <strong>วันก่อนหน้า–วันถัดไป</strong> ด้านล่างให้กรอกต่อเนื่องได้มือเดียว</p>
-        </div>
-        <div class="pt-3 border-t border-obsidian-900/10">
-          <h3 class="text-sm font-semibold text-obsidian-900 mb-1.5">3. กฎการกรอก ปุ่มยืนยันไม่มีข้อมูล และเวลาตัดยอด</h3>
-          <ul class="space-y-1 pl-4 list-disc">
-            <li><strong>ยืนยันไม่มีข้อมูล:</strong> หากวันใดไม่มีอุบัติเหตุและไม่มีผู้ใช้บริการ ให้กดปุ่มนี้เพื่อให้ไทม์ไลน์ขึ้นติ๊กถูกสีเขียวและนับว่าบันทึกครบแล้ว โดยรายงานยังคงแสดงเป็นขีด (<strong>-</strong>) ตามแบบฟอร์มมาตรฐาน</li>
-            <li><strong>ล้างวันนี้:</strong> ล้างตัวเลขและยกเลิกสถานะยืนยันของวันที่เลือก</li>
-            <li><strong>Excel / PDF / JPG:</strong> ดาวน์โหลดรายงานมาตรฐาน (Excel หลายชีตพร้อมสูตรจริง, PDF พร้อมพิมพ์ A4, JPG ความละเอียดสูงสำหรับส่งไลน์)</li>
-            <li>ระบบตัดยอดข้อมูลที่เวลา <strong>06.00 น.</strong> ของวันถัดไป</li>
-          </ul>
-        </div>
-        <div class="pt-3 border-t border-obsidian-900/10">
-          <h3 class="text-sm font-semibold text-obsidian-900 mb-1.5">4. การบันทึกข้อมูล</h3>
-          <p>เลือกเทศกาลและปีให้ถูกต้องก่อนกรอกข้อมูล ระบบเก็บร่างและบันทึกอัตโนมัติเมื่อเชื่อมต่อได้ ตรวจสถานะการบันทึกก่อนส่งออกรายงาน</p>
-        </div>
+      <h2 id="helpModalTitle" tabindex="-1"></h2>
+      <p id="helpTourText"></p>
+      <progress id="helpTourProgress" aria-label="ความคืบหน้าคู่มือ" value="0" max="1"></progress>
+      <div class="guided-tour-actions">
+        <button id="helpTourSkip" type="button">ข้าม</button>
+        <button id="helpTourPrev" type="button">ย้อนกลับ</button>
+        <button id="helpTourNext" type="button" class="btn-gold">ถัดไป</button>
       </div>
     </div>
   </div>

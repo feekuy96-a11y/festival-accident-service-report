@@ -95,3 +95,31 @@ function setupDailySectionsV6(){
  showDailySectionV6(entrySectionV6);
  const header=document.querySelector("header.glass-header");if(header&&typeof ResizeObserver==="function"){const observer=new ResizeObserver(refreshEntrySectionOffsetV6);observer.observe(header);}else window.addEventListener("resize",refreshEntrySectionOffsetV6);
 }
+
+
+/* Floating labels reuse the real input and its existing accessible label. */
+function setupFloatingLabelsV13(){
+ const selector='#page-entry input.input-field,#page-settings input.input-field,#page-settings select.input-field,#page-export select.input-field';
+ for(const field of document.querySelectorAll(selector)){
+  if(field.classList.contains("floating-input-v13")||["file","checkbox","hidden","radio"].includes(field.type))continue;
+  let wrapper=field.parentElement,caption=null;
+  if(wrapper.tagName==="LABEL"){
+   caption=[...wrapper.children].find(el=>el!==field&&el.tagName==="SPAN");
+   if(!caption){
+    const textNodes=[...wrapper.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());
+    if(!textNodes.length)continue;
+    caption=document.createElement("span");caption.textContent=textNodes.map(n=>n.textContent.trim()).join(" ");
+    wrapper.insertBefore(caption,field);textNodes.forEach(n=>n.remove());
+   }
+  }else{
+   const label=field.previousElementSibling;
+   if(!label||label.tagName!=="LABEL"||!field.id||label.htmlFor!==field.id)continue;
+   caption=label;
+  }
+  wrapper.classList.add("floating-field-v13");
+  caption.classList.add("floating-caption-v13");
+  field.classList.add("floating-input-v13");
+  if(field.tagName==="SELECT"||["date","time","datetime-local","month","week"].includes(field.type))wrapper.classList.add("floating-always-v13");
+  else if(!field.hasAttribute("placeholder")||!field.getAttribute("placeholder"))field.setAttribute("placeholder"," ");
+ }
+}

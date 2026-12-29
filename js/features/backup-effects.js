@@ -209,3 +209,61 @@ function showDailySaveSuccessV4({campaignId,reportDate,requestId}={}){
  },0);
  return true;
 }
+
+
+/* A confirmation-progress notification follows the exact existing queue receipt. */
+let dailySaveProgressV12=null,dailySaveAutoExportV14=null;
+function dailySaveProgressHostV12(){
+ let host=document.getElementById("dailySaveProgressV12");
+ if(!host){
+  host=document.createElement("aside");host.id="dailySaveProgressV12";host.className="daily-save-progress-v12";host.hidden=true;
+  const header=document.createElement("div");header.className="daily-save-progress-v12__header";
+  const title=document.createElement("strong");title.id="dailySaveProgressTitleV12";title.textContent="กำลังยืนยันข้อมูล";
+  const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","ซ่อนสถานะบันทึก");close.onclick=()=>{dailySaveProgressV12=null;host.hidden=true;};
+  const status=document.createElement("span");status.id="dailySaveProgressStatusV12";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+  const progress=document.createElement("div");progress.id="dailySaveProgressBarV12";progress.className="daily-save-progress-v12__ring";progress.setAttribute("role","progressbar");progress.setAttribute("aria-label","กำลังส่งข้อมูล");progress.setAttribute("aria-valuetext","กำลังดำเนินการ");
+  header.append(title,close);host.append(header,progress,status);document.body.appendChild(host);
+ }
+ return host;
+}
+function startDailySaveProgressV12(id,iso){
+ if(!isApiEnabled()){showToast("บันทึกข้อมูลในเครื่องแล้ว");return;}
+ const key="day:"+id+":"+iso,job=readQueue()[key];if(!job||job.action!=="upsertDay"||job.dailyConfirmV4!==true)return;
+ dailySaveProgressV12={id,iso,key,stamp:job.stamp};
+ dailySaveAutoExportV14={id,iso,stamp:job.stamp};
+ syncDailySaveProgressV12();
+}
+function syncDailySaveProgressV12(){
+ const auto=dailySaveAutoExportV14;if(auto&&(currentPage!=="entry"||!dailySuccessSelectedDayV4(auto.id,auto.iso)))dailySaveAutoExportV14=null;
+ const tracked=dailySaveProgressV12;if(!tracked)return;
+ const host=dailySaveProgressHostV12();
+ if(currentPage!=="entry"||!dailySuccessSelectedDayV4(tracked.id,tracked.iso)){host.hidden=true;dailySaveProgressV12=null;return;}
+ const q=readQueue(),job=q[tracked.key];
+ if(!job||job.stamp!==tracked.stamp){host.hidden=true;dailySaveProgressV12=null;return;}
+ const held=!!job.held,failed=_syncErrorsV3.has(tracked.key),offline=navigator.onLine===false;
+ const title=document.getElementById("dailySaveProgressTitleV12"),status=document.getElementById("dailySaveProgressStatusV12"),bar=document.getElementById("dailySaveProgressBarV12");
+ const nextTitle=held?"รอตรวจสอบข้อมูล":failed||offline?"รอบันทึกออนไลน์":job.sent?"กำลังบันทึกข้อมูล":"รอส่งข้อมูล";
+ const nextStatus=held?"เก็บร่างไว้แล้ว กรุณาตรวจสอบก่อนส่งใหม่":failed||offline?"เก็บร่างไว้แล้ว ระบบจะส่งซ้ำเมื่อเชื่อมต่อได้":job.sent?"กำลังส่งและรอการยืนยันจากระบบ":"ข้อมูลอยู่ในคิวบันทึก";
+ if(title.textContent!==nextTitle)title.textContent=nextTitle;
+ if(status.textContent!==nextStatus)status.textContent=nextStatus;
+ bar.hidden=held||failed||offline;
+ host.hidden=false;
+}
+function finishDailySaveProgressV12(id,iso,stamp){
+ const tracked=dailySaveProgressV12;if(!tracked||tracked.id!==id||tracked.iso!==iso||tracked.stamp!==stamp)return;
+ dailySaveProgressV12=null;const host=document.getElementById("dailySaveProgressV12");if(host)host.hidden=true;
+}
+
+/* Only redirect for a successful receipt from this explicit user interaction. */
+function scheduleDailyAutoExportV14(id,iso,stamp,updatedAt){
+ const auto=dailySaveAutoExportV14;
+ if(!auto||auto.id!==id||auto.iso!==iso||auto.stamp!==stamp)return;
+ setTimeout(()=>{
+  if(dailySaveAutoExportV14!==auto)return;
+  dailySaveAutoExportV14=null;
+  if(currentPage!=="entry"||!dailySuccessSelectedDayV4(id,iso))return;
+  const rec=store.campaigns[id]?.records[iso];
+  if(!rec||rec.updatedAt!==updatedAt||dailyDraftDirtyV4(rec))return;
+  switchPage("export");
+ },650);
+}

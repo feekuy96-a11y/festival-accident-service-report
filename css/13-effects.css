@@ -149,3 +149,15 @@
   .daily-save-success-v4.is-visible { animation: none; opacity: 1; transform: translateX(-50%); }
   .daily-save-success-v4__spark { animation: none; }
 }
+
+/* Scoped queue progress. Indeterminate while waiting for the actual receipt. */
+.daily-save-progress-v12[hidden], .daily-save-progress-v12__ring[hidden] { display:none!important; }
+.daily-save-progress-v12 { position:fixed; z-index:96; top:50%; left:50%; transform:translate(-50%,-50%); width:min(340px,calc(100vw - 32px)); padding:17px; border-radius:22px; background:rgba(255,255,255,.97); box-shadow:0 16px 55px rgba(15,23,42,.22); border:1px solid var(--accent-border,#e2e8f0); color:#0f172a; display:flex; flex-direction:column; gap:8px; }
+.daily-save-progress-v12__header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.daily-save-progress-v12__header strong { font-size:16px; font-weight:700; }
+.daily-save-progress-v12__header button { width:44px; height:44px; border-radius:12px; background:#f1f5f9; font-size:24px; line-height:1; }
+.daily-save-progress-v12 span { font-size:13px; color:#475569; }
+.daily-save-progress-v12__ring { width:60px; height:60px; box-sizing:border-box; margin:5px auto 8px; border-radius:50%; border:6px solid #e2e8f0; border-top-color:var(--accent-1,#059669); border-right-color:var(--accent-2,#10b981); animation:daily-save-progress-spin-v12 .85s linear infinite; }
+@keyframes daily-save-progress-spin-v12 { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce){.daily-save-progress-v12__ring{animation:none;}}
+.daily-save-progress-v12 > [role=status] { text-align:center; }
