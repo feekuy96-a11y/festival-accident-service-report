@@ -16,6 +16,7 @@ const PAGE_META = {
 };
 
 function switchPage(page) {
+  const changed = currentPage !== page;
   currentPage = page;
   ["dashboard", "entry", "export", "settings"].forEach(p => {
     document.getElementById(`page-${p}`).classList.toggle("hidden", p !== page);
@@ -26,8 +27,10 @@ function switchPage(page) {
   document.getElementById("pageTitle").textContent = PAGE_META[page][0];
   const activeSec = document.getElementById(`page-${page}`);
   activeSec.classList.remove("page-enter");
-  void activeSec.offsetWidth;
-  activeSec.classList.add("page-enter");
+  if (changed && !document.getElementById("helpModal")?.classList.contains("open")) {
+    void activeSec.offsetWidth;
+    activeSec.classList.add("page-enter");
+  }
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("mobileOverlay").classList.add("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
