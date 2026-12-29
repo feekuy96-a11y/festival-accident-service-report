@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/03-glass.css?v=20261230-silver" />
   <link rel="stylesheet" href="css/04-navigation.css?v=20261230-history" />
   <link rel="stylesheet" href="css/05-timeline.css?v=20261230-history-chevron" />
-  <link rel="stylesheet" href="css/06-forms.css?v=20261230-share" />
+  <link rel="stylesheet" href="css/06-forms.css?v=20261230-export-studio" />
   <link rel="stylesheet" href="css/07-feedback.css" />
   <link rel="stylesheet" href="css/08-animations.css?v=20261230-fade1500" />
   <link rel="stylesheet" href="css/09-kpi-cards.css" />
@@ -502,9 +502,10 @@
       <!-- PAGE 3: OFFICIAL REPORT PREVIEW & EXPORT STUDIO                 -->
       <!-- =============================================================== -->
       <section id="page-export" class="hidden space-y-4 sm:space-y-5">
-        <div id="exportControlsV5" class="card-surface rounded-3xl p-5 sm:p-6 space-y-4">
+        <div id="exportControlsV5" class="card-surface rounded-3xl p-4 sm:p-5 export-control-v27">
+          <div class="export-studio-heading-v27"><span class="export-studio-emoji-v27"><svg id="exportStudioIconV27" aria-hidden="true"></svg></span><h2>ตัวเลือกรายงาน</h2></div>
           <div id="exportFilenamePreview" hidden class="text-[15px] sm:text-[18px] font-semibold text-obsidian-900 leading-snug">—</div>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-2 gap-3 export-options-v27">
             <label class="block text-sm font-semibold text-obsidian-900 shared-chevron-select-v23">วันที่รายงาน
               <select id="exportDayV5" class="input-field w-full px-3 text-sm" disabled></select>
             </label>
@@ -522,11 +523,11 @@
           </div>
           <div id="exportPreviewJobV25" class="export-preview-job-v25 text-xs text-slate-600" role="status" aria-live="polite" hidden></div>
         </div>
-        <div id="exportPreviewPanelV5" class="card-surface rounded-3xl p-2.5 sm:p-6 overflow-x-auto hidden">
-          <div class="flex items-center justify-between gap-2 mb-3">
+        <div id="exportPreviewPanelV5" class="card-surface rounded-3xl p-3 sm:p-5 overflow-x-auto hidden export-preview-v27">
+          <div class="export-preview-heading-v27"><svg id="exportPreviewCalendarV27" aria-hidden="true"></svg>
             <span id="exportPreviewLabelV5" class="text-sm font-semibold text-obsidian-900"></span>
           </div>
-          <div class="max-w-[820px] mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-obsidian-900/10">
+          <div class="max-w-[820px] mx-auto bg-white rounded-2xl overflow-hidden export-paper-v27">
             <canvas id="reportCanvas" width="1806" height="2630" class="block w-full h-auto"></canvas>
           </div>
         </div>
@@ -766,7 +767,7 @@
   <script src="js/core/constants.js"></script>
   <script src="js/core/assets.js"></script>
   <script src="js/core/store.js"></script>
-  <script src="js/ui/navigation.js?v=20261230-share"></script>
+  <script src="js/ui/navigation.js?v=20261230-export-studio"></script>
   <script src="js/pages/dashboard.js?v=20261230-archive-zero"></script>
   <script src="js/pages/history.js?v=20261230-history-preview"></script>
   <script src="js/report/canvas.js"></script>
@@ -775,7 +776,7 @@
   <script src="js/ui/festival.js"></script>
   <script src="js/ui/sync-ui.js?v=20261230-archive-zero"></script>
   <script src="js/ui/branding.js"></script>
-  <script src="js/ui/helpers.js?v=20261230-share"></script>
+  <script src="js/ui/helpers.js?v=20261230-export-studio"></script>
   <script src="js/services/api.js"></script>
   <script src="js/services/sync.js?v=20261230-export-scope"></script>
   <script src="js/features/backup-effects.js?v=20261230-share-format"></script>

@@ -109,7 +109,7 @@ function ensureFestivalButtonEmojiV18(btn,kind,key){
  let svg=btn.querySelector(':scope > svg.festival-emoji-v18');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');btn.prepend(svg);}setFestivalEmojiV18(svg,kind,key);btn.classList.add('festival-emoji-action-v18');
 }
 function setupFestivalActionEmojiV18(){
- for(const [selector,kind] of [['#dashDatePill>svg,#entryDatePill>svg','calendar'],['#btnDownloadReportV5>svg','export'],['#btnShareReportV25>svg','share'],['#btnPrevDay>svg','prev'],['#btnNextDay>svg','next'],['#btnHelpModal>svg','help']])document.querySelectorAll(selector).forEach((svg,i)=>setFestivalEmojiV18(svg,kind,kind+'-inline-'+i));
+ for(const [selector,kind] of [['#dashDatePill>svg,#entryDatePill>svg','calendar'],['#btnDownloadReportV5>svg','export'],['#btnShareReportV25>svg','share'],['#exportStudioIconV27','export'],['#exportPreviewCalendarV27','calendar'],['#btnPrevDay>svg','prev'],['#btnNextDay>svg','next'],['#btnHelpModal>svg','help']])document.querySelectorAll(selector).forEach((svg,i)=>setFestivalEmojiV18(svg,kind,kind+'-inline-'+i));
  for(const [selector,kind] of [['[data-goto="entry"]','edit'],['[data-goto="export"],#btnGoExportFromEntry,#btnBackupJson','export'],['#btnApplyDefaultDates','calendar'],['#btnConfirmOk','check']])document.querySelectorAll(selector).forEach((btn,i)=>ensureFestivalButtonEmojiV18(btn,kind,kind+'-btn-'+i));
 }
 function setupDailySectionsV6(){

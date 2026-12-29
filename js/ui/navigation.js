@@ -26,7 +26,7 @@ function switchPage(page) {
     btn.classList.toggle("active", btn.dataset.page === page);
     if(btn.classList.contains("bottom-nav-item")){if(btn.dataset.page===page)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");}
   });
-  document.getElementById("pageTitle").textContent = page==="history"&&window.matchMedia("(max-width:639px)").matches?"ประวัติ":PAGE_META[page][0];
+  document.getElementById("pageTitle").textContent = window.matchMedia("(max-width:639px)").matches&&page==="history"?"ประวัติ":window.matchMedia("(max-width:639px)").matches&&page==="export"?"ส่งออก":PAGE_META[page][0];
   const activeSec = document.getElementById(`page-${page}`);
   activeSec.classList.remove("page-enter");
   if (changed && !document.getElementById("helpModal")?.classList.contains("open")) {
