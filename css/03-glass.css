@@ -25,15 +25,14 @@ body::before {
     inset 0 -1px 0 rgba(9, 13, 22, 0.04),
     0 14px 36px -16px rgba(9, 13, 22, 0.15);
 }
-/* White report surfaces only: a softly luminous theme edge without changing the layout. */
+/* White report surfaces only: fixed silver luminous edge, no layout change. */
 div.card-surface {
-  border-color: var(--accent-border);
-  border-color: color-mix(in srgb, var(--accent-2, #64748b) 60%, #fff);
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.96), inset 0 -1px 0 rgba(9,13,22,.04), 0 14px 36px -16px rgba(9,13,22,.15), 0 0 0 1px color-mix(in srgb,var(--accent-2,#64748b) 18%,transparent), 0 0 14px -5px var(--accent-2,#64748b);
+  border-color: #b8bdc6;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.96), inset 0 -1px 0 rgba(9,13,22,.04), 0 14px 36px -16px rgba(9,13,22,.15), 0 0 0 1px rgba(192,196,204,.35), 0 0 14px -5px rgba(192,192,192,.92);
 }
 div.card-surface:hover {
-  border-color: color-mix(in srgb, var(--accent-2, #64748b) 70%, #fff);
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.98), 0 18px 44px -18px rgba(9,13,22,.19), 0 0 0 1px color-mix(in srgb,var(--accent-2,#64748b) 22%,transparent), 0 0 14px -5px var(--accent-2,#64748b);
+  border-color: #aeb4bd;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.98), 0 18px 44px -18px rgba(9,13,22,.19), 0 0 0 1px rgba(192,196,204,.45), 0 0 14px -5px rgba(192,192,192,.95);
 }
 .kpi-card {
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0.40) 100%);
