@@ -80,6 +80,12 @@ const CHECK_SVG = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="
 function renderDayPills(containerId, c, days) {
   const wrap = document.getElementById(containerId);
   const flags = days.map(d => hasDayData(c, d.iso));
+  const selectionKey=JSON.stringify([activeCampaignIdV3(),days.map(d=>d.iso),c.selectedDay]);
+  const renderKey=JSON.stringify([selectionKey,flags]);
+  if(wrap.dataset.renderKey===renderKey&&wrap.childElementCount===Math.max(0,days.length*2-1)){updateProgressBadges(c,days);return;}
+  const selectionChanged=wrap.dataset.selectionKey!==selectionKey;
+  wrap.dataset.selectionKey=selectionKey;wrap.dataset.renderKey=renderKey;
+  const previousScroll=wrap.scrollLeft;
   wrap.innerHTML = days.map((d, i) => {
     const active = d.idx === c.selectedDay;
     const filled = flags[i];
@@ -114,11 +120,9 @@ function renderDayPills(containerId, c, days) {
     });
   });
 
-  // Keep active node nicely scrolled into view
-  const activeBtn = wrap.querySelector(`[data-day="${c.selectedDay}"]`);
-  if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
-    activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  }
+  // Scroll only the horizontal strip, never the page or focused form.
+  wrap.scrollLeft=previousScroll;
+  if(selectionChanged){const activeBtn=wrap.querySelector(`[data-day="${c.selectedDay}"]`);if(activeBtn){const outer=wrap.getBoundingClientRect(),inner=activeBtn.getBoundingClientRect();if(inner.left<outer.left||inner.right>outer.right){const left=wrap.scrollLeft+inner.left-outer.left-(wrap.clientWidth-inner.width)/2;wrap.scrollTo({left:Math.max(0,left),behavior:"smooth"});}}}
   updateProgressBadges(c, days);
 }
 
