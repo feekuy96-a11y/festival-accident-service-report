@@ -99,12 +99,21 @@
 #btnConfirmEmptyLabel {overflow-wrap:anywhere}
 @media (min-width:768px){.entry-sections-strip-v6 {flex-wrap:wrap;overflow-x:visible}.entry-section-button-v6 {flex:1 0 auto}}
 
-/* Keep the existing badges; position the pair on the left outline of the timeline card. */
-.timeline-outline-v17 { position:relative; padding-top:26px!important; overflow:visible; }
-.timeline-outline-labels-v17 { position:absolute; top:0; left:16px; z-index:3; display:flex; align-items:center; gap:6px; transform:translateY(-50%); max-width:calc(100% - 32px); min-width:0; }
+/* Floating outline, preserving the original hanging tag geometry. */
+.timeline-outline-v17 { position:relative; padding-top:18px!important; overflow:visible; }
+#page-dashboard > .timeline-outline-v17 { margin-top:46px!important; }
+#page-entry > .timeline-outline-v17 { margin-top:32px!important; padding-top:22px!important; }
+.timeline-outline-labels-v17 { position:absolute; top:0; left:16px; z-index:3; display:inline-flex; align-items:center; padding-right:12px; transform:translateY(-50%); max-width:calc(100% - 32px); min-width:0; }
 .timeline-outline-labels-v17 :is(#dashDatePill,#entryDatePill) { flex:0 1 auto; min-width:0; }
-.timeline-outline-labels-v17 :is(#dashCumDayBadgeWrap,#entryDayIndexBadgeWrap) { flex:none; position:relative; }
-@media(min-width:640px){.timeline-outline-labels-v17{left:20px;max-width:calc(100% - 40px);}}
-
+.timeline-outline-labels-v17 :is(#dashCumDayBadgeWrap,#entryDayIndexBadgeWrap) { position:absolute; top:-14px; right:0; z-index:10; }
+#entryDatePill { padding-block:9px 8px; }
+#entryDateHeading { font-size:14px; }
+@media(min-width:640px){.timeline-outline-labels-v17{left:20px;max-width:calc(100% - 40px);}#entryDateHeading{font-size:15px;}}
 .timeline-outline-progress-v17,.timeline-entry-progress-v17 { justify-content:flex-end; }
+.timeline-outline-v17 :is(#dashDayPills,#entryDayPills) { margin-top:7px!important; }
 .timeline-outline-labels-v17 [hidden] { display:none!important; }
+/* On small screens place the entry count beside the floating date instead of occupying a separate row. */
+@media(max-width:639px){
+ #page-entry > .timeline-outline-v17{margin-top:24px!important;padding-top:38px!important;}
+ .timeline-entry-progress-v17{position:absolute;top:6px;right:16px;}
+}

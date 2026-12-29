@@ -49,15 +49,16 @@
 }
 
 /* Outlined floating labels: a real label rises onto the input border. */
+.floating-field-v13 > .floating-caption-v13 { text-align:right; }
 @supports selector(:has(> input:placeholder-shown)) {
  .floating-field-v13 { position:relative; min-width:0; }
  .floating-field-v13 > .floating-input-v13 { width:100%; min-height:52px!important; padding-block:10px!important; box-sizing:border-box; }
- .floating-field-v13 > .floating-caption-v13 { position:absolute; z-index:2; top:50%; left:12px; right:auto; max-width:calc(100% - 24px); margin:0!important; padding:0; transform:translateY(-50%); font-size:12px; line-height:1.15; color:#475569; background:transparent; pointer-events:none; transition:top .19s cubic-bezier(.22,.65,.2,1),font-size .19s ease,color .19s ease,background-color .19s ease; overflow-wrap:anywhere; }
+ .floating-field-v13 > .floating-caption-v13 { position:absolute; z-index:2; top:50%; left:auto; right:12px; max-width:calc(100% - 24px); margin:0!important; padding:0; transform:translateY(-50%); font-size:12px; line-height:1.15; color:#475569; background:transparent; pointer-events:none; transition:top .19s cubic-bezier(.22,.65,.2,1),font-size .19s ease,color .19s ease,background-color .19s ease; overflow-wrap:anywhere; }
  .floating-field-v13 > .floating-input-v13::placeholder { opacity:0; }
  .floating-field-v13.floating-always-v13 > .floating-caption-v13,
  .floating-field-v13:focus-within > .floating-caption-v13,
- .floating-field-v13:has(> .floating-input-v13:not(:placeholder-shown)) > .floating-caption-v13 { top:0; left:9px; padding:0 4px; background:#fff; border-radius:4px; font-size:10.5px; font-weight:600; color:var(--accent-text-dark,#475569); }
+ .floating-field-v13:has(> .floating-input-v13:not(:placeholder-shown)) > .floating-caption-v13 { top:0; right:9px; padding:0 4px; background:#fff; border-radius:4px; font-size:10.5px; font-weight:600; color:var(--accent-text-dark,#475569); }
  .floating-field-v13:focus-within > .floating-caption-v13 { font-weight:700; }
- #accidentInputBodyMobile .floating-field-v13 > .floating-caption-v13 { left:5px; max-width:calc(100% - 10px); text-align:left; }
+ #accidentInputBodyMobile .floating-field-v13 > .floating-caption-v13 { right:5px; max-width:calc(100% - 10px); text-align:right; }
 }
 @media(prefers-reduced-motion:reduce){.floating-caption-v13{transition:none!important;}}
