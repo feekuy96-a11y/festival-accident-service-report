@@ -13,14 +13,14 @@
 }
 /* One shared liquid-wave reveal for page changes, not each individual card. */
 @keyframes pageLiquidWave {
-  0% { clip-path: polygon(0 0, 0 0, 0 12%, 0 25%, 0 38%, 0 50%, 0 63%, 0 75%, 0 88%, 0 100%, 0 100%); opacity:.72; }
-  42% { clip-path: polygon(0 0, 44% 0, 54% 12%, 60% 25%, 54% 38%, 45% 50%, 39% 63%, 45% 75%, 55% 88%, 60% 100%, 0 100%); opacity:1; }
-  74% { clip-path: polygon(0 0, 84% 0, 93% 12%, 99% 25%, 94% 38%, 85% 50%, 80% 63%, 85% 75%, 94% 88%, 99% 100%, 0 100%); opacity:1; }
+  0% { clip-path: polygon(0 0, 0 0, 0 12%, 0 25%, 0 38%, 0 50%, 0 63%, 0 75%, 0 88%, 0 100%, 0 100%); opacity:.9; }
+  42% { clip-path: polygon(0 0, 48% 0, 51% 12%, 54% 25%, 51% 38%, 48% 50%, 45% 63%, 48% 75%, 51% 88%, 54% 100%, 0 100%); opacity:1; }
+  74% { clip-path: polygon(0 0, 91% 0, 94% 12%, 97% 25%, 94% 38%, 91% 50%, 88% 63%, 91% 75%, 94% 88%, 97% 100%, 0 100%); opacity:1; }
   100% { clip-path: polygon(0 0, 100% 0, 100% 12%, 100% 25%, 100% 38%, 100% 50%, 100% 63%, 100% 75%, 100% 88%, 100% 100%, 0 100%); opacity:1; }
 }
 .page-enter { animation: fadeUpIn .22s ease-out; }
 @supports (clip-path:polygon(0 0,100% 0,100% 100%,0 100%)) {
-  .page-enter { animation:pageLiquidWave .44s cubic-bezier(.22,.72,.24,1); }
+  .page-enter { animation:pageLiquidWave .28s cubic-bezier(.22,.72,.24,1); }
 }
 
 .ripple-host {
