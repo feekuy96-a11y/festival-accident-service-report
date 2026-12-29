@@ -5,8 +5,8 @@ const DEFAULT_BRAND = {
   autoFestivalTheme: true,
   nyPalette: "ny_coral",
   skPalette: "sk_aqua",
-  systemTitle: "DOH Pattani",
-  agencyName: "แขวงทางหลวงปัตตานี",
+  systemTitle: "",
+  agencyName: "",
   logoDataUri: ""
 };
 function loadBrand() {
@@ -14,15 +14,10 @@ function loadBrand() {
     const raw = localStorage.getItem(BRAND_KEY);
     if (raw) {
       const parsed = { ...DEFAULT_BRAND, ...JSON.parse(raw) };
-      if (!parsed._minimalDefaultMigrated) {
-        parsed.theme = "minimal";
-        parsed._minimalDefaultMigrated = true;
-        localStorage.setItem(BRAND_KEY, JSON.stringify(parsed));
-      }
       return parsed;
     }
   } catch (e) {}
-  return { ...DEFAULT_BRAND, _minimalDefaultMigrated: true };
+  return { ...DEFAULT_BRAND };
 }
 let brand = loadBrand();
 function saveBrand() {
@@ -36,8 +31,8 @@ function applyBrandUI() {
   document.body.classList.toggle("auto-festival-theme", autoFest);
   const tAuto = document.getElementById("toggleAutoFestivalTheme");
   if (tAuto) tAuto.checked = autoFest;
-  document.getElementById("sideSystemLabel").textContent = brand.systemTitle || DEFAULT_BRAND.systemTitle;
-  document.getElementById("sideAgencyLabel").textContent = brand.agencyName || DEFAULT_BRAND.agencyName;
+  document.getElementById("sideSystemLabel").textContent = brand.systemTitle || "ระบบรายงานช่วงเทศกาล";
+  document.getElementById("sideAgencyLabel").textContent = brand.agencyName || "แขวงทางหลวงปัตตานี";
   const tInp = document.getElementById("setSystemTitle");
   const aInp = document.getElementById("setAgencyName");
   if (tInp && document.activeElement !== tInp) tInp.value = brand.systemTitle || "";

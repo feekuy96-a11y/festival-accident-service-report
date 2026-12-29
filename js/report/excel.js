@@ -1,10 +1,10 @@
 // Export ExcelJS (.xlsx)
-async function exportExcel() {
-  await assetsReady;
+async function exportExcel(scope) {
+  await preloadAssetsAndFont();
   if (typeof ExcelJS === "undefined") { showToast("ไม่สามารถโหลด ExcelJS ได้"); return; }
   showToast("กำลังสร้างไฟล์ Excel รูปแบบต้นฉบับ...");
   try {
-    const c = getActiveCampaign();
+    const c=committedCampaignV3();
     const days = getDayList(c);
     const rangeFull = `${days[0].full} - ${days[days.length - 1].full}`;
     const rangeShort = `${days[0].short} - ${days[days.length - 1].short}`;
@@ -126,15 +126,16 @@ async function exportExcel() {
       ws.addImage(footerImgId, { tl: { col: 6, row: f1Row - 1 }, br: { col: 14, row: f3Row }, editAs: "oneCell" });
     }
 
+    const fname = getBaseFileName(days[c.selectedDay]) + ".xlsx";
     const buffer = await wb.xlsx.writeBuffer();
+    if(scope.campaignId!==activeCampaignIdV3()||!reportReadyV3()||scope.signature!==reportSignatureV3())return;
     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    const fname = getBaseFileName(days[c.selectedDay]) + ".xlsx";
     a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     showToast("ดาวน์โหลด Excel เรียบร้อย");
-    logExport("xlsx", fname);
+    logExport("xlsx",fname,"",scope.campaignId);
   } catch (err) {
     showToast("เกิดข้อผิดพลาดในการสร้าง Excel");
   }

@@ -32,8 +32,7 @@ function switchPage(page) {
   document.getElementById("mobileOverlay").classList.add("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
 
-  if (page === "dashboard") renderDashboard();
-  if (page === "export") renderReportCanvas();
+  syncAllUI();
 }
 
 // Guidance Modal
@@ -108,7 +107,8 @@ function renderDayPills(containerId, c, days) {
 
   wrap.querySelectorAll("button").forEach(b => {
     b.addEventListener("click", () => {
-      c.selectedDay = Number(b.dataset.day);
+      const selected=days[Number(b.dataset.day)]?.iso,live=getActiveCampaign();
+      if(!selected)return;live.selectedDateV3=selected;const index=getDayList(live).findIndex(d=>d.iso===selected);if(index>=0)live.selectedDay=index;
       saveStore();
       syncAllUI();
     });

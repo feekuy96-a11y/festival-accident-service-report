@@ -11,9 +11,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="js/core/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/01-fonts.css" />
   <link rel="stylesheet" href="css/02-base.css" />
@@ -166,9 +163,9 @@
             <div class="inline-flex flex-col items-stretch gap-1 w-fit max-w-full min-w-0">
               <div class="inline-flex items-center gap-2 whitespace-nowrap">
                 <span id="heroFestivalIcon" aria-hidden="true" class="hero-fest-bob inline-flex items-center justify-center shrink-0"></span>
-                <div id="heroCampaignTitle" class="text-[22px] sm:text-[26px] font-semibold tracking-tight text-white whitespace-nowrap">เทศกาลปีใหม่ ปี 2570</div>
+                <div id="heroCampaignTitle" class="text-[22px] sm:text-[26px] font-semibold tracking-tight text-white whitespace-nowrap">—</div>
               </div>
-              <div id="heroCampaignSub" class="w-full text-center px-2.5 py-0.5 rounded-lg bg-white/[0.08] border border-white/[0.12] text-[10.5px] sm:text-[11.5px] font-normal text-white/80 font-num whitespace-nowrap overflow-hidden text-ellipsis">26 ธันวาคม 2569 ถึง 4 มกราคม 2570</div>
+              <div id="heroCampaignSub" class="w-full text-center px-2.5 py-0.5 rounded-lg bg-white/[0.08] border border-white/[0.12] text-[10.5px] sm:text-[11.5px] font-normal text-white/80 font-num whitespace-nowrap overflow-hidden text-ellipsis">—</div>
             </div>
             <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
               <!-- Live Radial Completion Ring -->
@@ -178,7 +175,7 @@
                   <circle id="heroRingCircle" cx="32" cy="32" r="26" fill="none" stroke="#10B981" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22,1,0.36,1);" />
                 </svg>
                 <div class="absolute inset-0 flex items-center justify-center">
-                  <span id="heroRingPct" class="text-xs font-bold font-num text-white">0%</span>
+                  <span id="heroRingPct" class="text-xs font-bold font-num text-white">—</span>
                 </div>
               </div>
               <div class="flex flex-row items-center gap-2 shrink-0">
@@ -197,10 +194,10 @@
                 <span id="dashCurrentDateLabel" class="text-[12.5px] sm:text-[13.5px] font-semibold tracking-tight leading-snug truncate"></span>
               </div>
               <span id="dashCumDayBadgeWrap" class="cum-hang-tag absolute top-0 right-0 z-10 inline-flex items-center justify-center px-2.5 py-[2px] rounded-full text-[9.5px] sm:text-[10px] font-bold font-num whitespace-nowrap select-none pointer-events-none">
-                <span id="dashCumDayBadge">สะสม 2 วัน</span>
+                <span id="dashCumDayBadge">—</span>
               </span>
             </div>
-            <span id="dashProgressBadge" class="shrink-0 inline-flex items-center justify-center text-[12.5px] sm:text-[13.5px] font-semibold font-num leading-snug px-3.5 pt-2 pb-1.5 rounded-xl bg-white/80 border border-obsidian-900/10 text-slate-700 shadow-sm">0 / 10 วัน</span>
+            <span id="dashProgressBadge" class="shrink-0 inline-flex items-center justify-center text-[12.5px] sm:text-[13.5px] font-semibold font-num leading-snug px-3.5 pt-2 pb-1.5 rounded-xl bg-white/80 border border-obsidian-900/10 text-slate-700 shadow-sm">—</span>
           </div>
           <div id="dashDayPills" class="flex items-start overflow-x-auto timeline-scroll pt-1 pb-0.5 px-1"></div>
         </div>
@@ -215,12 +212,12 @@
               </span>
             </div>
             <div class="mt-3 sm:mt-4 flex items-baseline gap-1.5">
-              <span id="kpiAccCum" class="text-[28px] sm:text-[34px] font-semibold font-num text-obsidian-900 tabular-nums leading-none">0</span>
+              <span id="kpiAccCum" class="text-[28px] sm:text-[34px] font-semibold font-num text-obsidian-900 tabular-nums leading-none">—</span>
               <span class="text-[11.5px] text-slate-500">ครั้ง</span>
             </div>
             <div class="mt-3 pt-2.5 border-t border-obsidian-900/[0.06] flex items-center justify-between text-[11px]">
               <span class="text-slate-500">วันนี้</span>
-              <span id="kpiAccDay" class="font-semibold font-num text-orange-800 bg-white/75 border border-orange-300/60 px-2 py-0.5 rounded-full">0 ครั้ง</span>
+              <span id="kpiAccDay" class="font-semibold font-num text-orange-800 bg-white/75 border border-orange-300/60 px-2 py-0.5 rounded-full">—</span>
             </div>
           </div>
 
@@ -232,12 +229,12 @@
               </span>
             </div>
             <div class="mt-3 sm:mt-4 flex items-baseline gap-1.5">
-              <span id="kpiDeadCum" class="text-[28px] sm:text-[34px] font-semibold font-num text-obsidian-900 tabular-nums leading-none">0</span>
+              <span id="kpiDeadCum" class="text-[28px] sm:text-[34px] font-semibold font-num text-obsidian-900 tabular-nums leading-none">—</span>
               <span class="text-[11.5px] text-slate-500">ราย</span>
             </div>
             <div class="mt-3 pt-2.5 border-t border-obsidian-900/[0.06] flex items-center justify-between text-[11px]">
               <span class="text-slate-500">วันนี้</span>
-              <span id="kpiDeadDay" class="font-semibold font-num text-rose-800 bg-white/75 border border-rose-300/60 px-2 py-0.5 rounded-full">0 ราย</span>
+              <span id="kpiDeadDay" class="font-semibold font-num text-rose-800 bg-white/75 border border-rose-300/60 px-2 py-0.5 rounded-full">—</span>
             </div>
           </div>
 
@@ -249,12 +246,12 @@
               </span>
             </div>
             <div class="mt-3 sm:mt-4 flex items-baseline gap-1.5">
-              <span id="kpiHurtCum" class="text-[28px] sm:text-[34px] font-semibold font-num text-obsidian-900 tabular-nums leading-none">0</span>
+              <span id="kpiHurtCum" class="text-[28px] sm:text-[34px] font-semibold font-num text-obsidian-900 tabular-nums leading-none">—</span>
               <span class="text-[11.5px] text-slate-500">ราย</span>
             </div>
             <div class="mt-3 pt-2.5 border-t border-obsidian-900/[0.06] flex items-center justify-between text-[11px]">
               <span class="text-slate-500">วันนี้</span>
-              <span id="kpiHurtDay" class="font-semibold font-num text-blue-800 bg-white/75 border border-blue-300/60 px-2 py-0.5 rounded-full">0 ราย</span>
+              <span id="kpiHurtDay" class="font-semibold font-num text-blue-800 bg-white/75 border border-blue-300/60 px-2 py-0.5 rounded-full">—</span>
             </div>
           </div>
 
@@ -266,12 +263,12 @@
               </span>
             </div>
             <div class="mt-3 sm:mt-4 flex items-baseline gap-1.5">
-              <span id="kpiSvcCum" class="text-[28px] sm:text-[34px] font-semibold font-num text-obsidian-900 tabular-nums leading-none">0</span>
+              <span id="kpiSvcCum" class="text-[28px] sm:text-[34px] font-semibold font-num text-obsidian-900 tabular-nums leading-none">—</span>
               <span class="text-[11.5px] text-slate-500">ครั้ง/ราย</span>
             </div>
             <div class="mt-3 pt-2.5 border-t border-obsidian-900/[0.06] flex items-center justify-between text-[11px]">
               <span class="text-slate-500">วันนี้</span>
-              <span id="kpiSvcDay" class="font-semibold font-num text-emerald-800 bg-white/75 border border-emerald-300/60 px-2 py-0.5 rounded-full">0</span>
+              <span id="kpiSvcDay" class="font-semibold font-num text-emerald-800 bg-white/75 border border-emerald-300/60 px-2 py-0.5 rounded-full">—</span>
             </div>
           </div>
         </div>
@@ -285,7 +282,7 @@
               </span>
               <span class="text-xs font-semibold text-amber-950/85 truncate">เจ้าหน้าที่</span>
             </div>
-            <span class="text-lg font-semibold font-num text-amber-900 shrink-0"><span id="resStaff">55</span> <span class="text-[11px] font-normal text-amber-800/75">คน</span></span>
+            <span class="text-lg font-semibold font-num text-amber-900 shrink-0"><span id="resStaff">—</span> <span class="text-[11px] font-normal text-amber-800/75">คน</span></span>
           </div>
           <div class="res-card res-indigo card-sheen ripple-host rounded-2xl px-3.5 py-3.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -294,7 +291,7 @@
               </span>
               <span class="text-xs font-semibold text-indigo-950/85 truncate">ศูนย์ปฏิบัติการ</span>
             </div>
-            <span class="text-lg font-semibold font-num text-indigo-900 shrink-0"><span id="resCenter">1</span> <span class="text-[11px] font-normal text-indigo-700/80">แห่ง</span></span>
+            <span class="text-lg font-semibold font-num text-indigo-900 shrink-0"><span id="resCenter">—</span> <span class="text-[11px] font-normal text-indigo-700/80">แห่ง</span></span>
           </div>
           <div class="res-card res-cyan card-sheen ripple-host rounded-2xl px-3.5 py-3.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -303,7 +300,7 @@
               </span>
               <span class="text-xs font-semibold text-cyan-950/85 truncate">จุดห้องน้ำ</span>
             </div>
-            <span class="text-lg font-semibold font-num text-cyan-900 shrink-0"><span id="resToilet">5</span> <span class="text-[11px] font-normal text-cyan-700/80">แห่ง</span></span>
+            <span class="text-lg font-semibold font-num text-cyan-900 shrink-0"><span id="resToilet">—</span> <span class="text-[11px] font-normal text-cyan-700/80">แห่ง</span></span>
           </div>
           <div class="res-card res-violet card-sheen ripple-host rounded-2xl px-3.5 py-3.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -312,7 +309,7 @@
               </span>
               <span class="text-xs font-semibold text-violet-950/85 truncate">รถช่วยเหลือ</span>
             </div>
-            <span class="text-lg font-semibold font-num text-violet-900 shrink-0"><span id="resTruck">8</span> <span class="text-[11px] font-normal text-violet-700/80">คัน</span></span>
+            <span class="text-lg font-semibold font-num text-violet-900 shrink-0"><span id="resTruck">—</span> <span class="text-[11px] font-normal text-violet-700/80">คัน</span></span>
           </div>
         </div>
 
@@ -376,7 +373,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center justify-between sm:justify-start gap-2.5">
               <div id="entryDateHeading" class="text-[15px] sm:text-base font-semibold text-obsidian-900 leading-snug"></div>
-              <span id="entryProgressBadge" class="shrink-0 text-[11px] font-semibold font-num px-2.5 py-1 rounded-full bg-white/75 border border-obsidian-900/10 text-slate-600">0 / 10 วัน</span>
+              <span id="entryProgressBadge" class="shrink-0 text-[11px] font-semibold font-num px-2.5 py-1 rounded-full bg-white/75 border border-obsidian-900/10 text-slate-600">—</span>
             </div>
             <div class="grid grid-cols-3 sm:flex sm:items-center gap-2">
               <button id="btnConfirmEmptyDay" type="button" class="ripple-host min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 rounded-xl border border-emerald-600/30 bg-emerald-50/80 hover:bg-emerald-100/80 text-[11.5px] sm:text-xs font-semibold text-emerald-800 transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
@@ -436,7 +433,7 @@
                 <h2 class="text-sm font-semibold text-obsidian-900 truncate">อุบัติเหตุรายหมวดทางหลวง</h2>
                 <span id="accLogicWarnBadge" class="hidden text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-champagne-100 text-champagne-600 border border-champagne-400/50 whitespace-nowrap">! ตรวจจำนวนเหตุ</span>
               </div>
-              <span id="entryDayAccTotalBadge" class="shrink-0 text-[11px] font-semibold font-num px-2.5 py-1 rounded-full bg-champagne-100/90 text-champagne-600 border border-champagne-400/35">รวม 0 ครั้ง</span>
+              <span id="entryDayAccTotalBadge" class="shrink-0 text-[11px] font-semibold font-num px-2.5 py-1 rounded-full bg-champagne-100/90 text-champagne-600 border border-champagne-400/35">—</span>
             </div>
             <!-- Mobile Grouped Cards -->
             <div id="accidentInputBodyMobile" class="md:hidden p-3 grid grid-cols-1 gap-2.5"></div>
@@ -512,7 +509,7 @@
           <div class="lg:col-span-7 card-surface rounded-3xl p-5 sm:p-6 space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-obsidian-900/[0.06]">
               <h2 class="text-[15px] font-semibold text-obsidian-900">รอบเทศกาลและช่วงวันที่</h2>
-              <span id="totalDaysBadge" class="text-[11px] font-semibold font-num px-2.5 py-1 rounded-full bg-champagne-100/90 text-champagne-600 border border-champagne-400/35">10 วัน</span>
+              <span id="totalDaysBadge" class="text-[11px] font-semibold font-num px-2.5 py-1 rounded-full bg-champagne-100/90 text-champagne-600 border border-champagne-400/35">—</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -565,32 +562,16 @@
             </div>
           </div>
 
-          <!-- Database Connection Card -->
-          <div class="lg:col-span-5 card-obsidian text-white rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <h2 class="text-[15px] font-semibold text-white">ฐานข้อมูล</h2>
-                <span id="connModeBadge" class="text-[10.5px] font-semibold text-champagne-300 bg-champagne-400/15 border border-champagne-400/35 px-2.5 py-1 rounded-full">LocalStorage</span>
-              </div>
-              <div class="h-px gold-rule opacity-35"></div>
-              <div class="grid grid-cols-2 gap-2 text-[11.5px] text-slate-300 font-num">
-                <div class="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.09]">Master_Config</div>
-                <div class="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.09]">Daily_Services</div>
-                <div class="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.09]">Daily_Accidents</div>
-                <div class="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.09]">Units</div>
-                <div class="col-span-2 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.09]">Export_Log</div>
-              </div>
+          <!-- Backup and recovery actions -->
+          <div class="lg:col-span-5 card-surface rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-[15px] font-semibold text-obsidian-900">สำรองข้อมูล</h2>
+              <span id="connModeBadge" role="status" aria-live="polite" class="text-[10.5px] font-semibold text-slate-600 bg-white/75 border border-obsidian-900/10 px-2.5 py-1 rounded-full">กำลังเชื่อมต่อ</span>
             </div>
-            <div class="space-y-2.5">
-              <a aria-disabled="true" tabindex="-1" title="Google Sheets not connected"   class="ripple-host min-h-[44px] w-full inline-flex items-center justify-center gap-2 px-4 rounded-xl btn-gold text-xs font-bold">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                เปิด Google Sheets
-              </a>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="btnBackupJson" type="button" class="ripple-host min-h-[40px] px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-white text-xs font-medium transition">สำรอง JSON</button>
-                <label for="inputRestoreJson" class="ripple-host min-h-[40px] px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-white text-xs font-medium transition inline-flex items-center justify-center cursor-pointer">กู้คืน JSON</label>
-                <input id="inputRestoreJson" type="file" accept="application/json,.json" class="hidden" />
-              </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnBackupJson" type="button" class="ripple-host min-h-[40px] px-3 rounded-xl bg-white/75 border border-obsidian-900/10 text-obsidian-900 text-xs font-medium transition">สำรองข้อมูล</button>
+              <label for="inputRestoreJson" class="ripple-host min-h-[40px] px-3 rounded-xl bg-white/75 border border-obsidian-900/10 text-obsidian-900 text-xs font-medium transition inline-flex items-center justify-center cursor-pointer">กู้คืนข้อมูล</label>
+              <input id="inputRestoreJson" type="file" accept="application/json,.json" class="hidden" />
             </div>
           </div>
 
@@ -605,11 +586,11 @@
               <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label for="setSystemTitle" class="block text-xs font-medium text-slate-600 mb-1.5">ชื่อระบบ (ภาษาอังกฤษ/ย่อ)</label>
-                  <input id="setSystemTitle" type="text" placeholder="DOH Pattani" class="input-field w-full px-3.5 text-sm font-medium" />
+                  <input id="setSystemTitle" type="text" placeholder="" class="input-field w-full px-3.5 text-sm font-medium" />
                 </div>
                 <div>
                   <label for="setAgencyName" class="block text-xs font-medium text-slate-600 mb-1.5">ชื่อหน่วยงาน</label>
-                  <input id="setAgencyName" type="text" placeholder="แขวงทางหลวงปัตตานี" class="input-field w-full px-3.5 text-sm font-medium" />
+                  <input id="setAgencyName" type="text" placeholder="" class="input-field w-full px-3.5 text-sm font-medium" />
                 </div>
                 <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
                   <div id="logoPreviewWrap" class="w-14 h-14 rounded-2xl bg-obsidian-900 border border-champagne-400/40 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
@@ -740,15 +721,8 @@
           </ul>
         </div>
         <div class="pt-3 border-t border-obsidian-900/10">
-          <h3 class="text-sm font-semibold text-obsidian-900 mb-1.5">4. การส่งออกและฐานข้อมูล Google Sheets</h3>
-          <p class="mb-2">ส่งออกรายงานด้วยฟอนต์แท้ <strong>TH SarabunPSK</strong> (Canvas <code>1806×2630</code>, ExcelJS หลายชีตสูตรจริง, PDF, JPG) และรองรับการเชื่อมต่อ 5 แท็บ Google Sheets อัตโนมัติเมื่อวางใน Apps Script:</p>
-          <ul class="space-y-1 pl-4 list-disc text-xs">
-            <li><code class="bg-white/70 px-1.5 py-0.5 rounded">Master_Config</code> — ตั้งค่ารอบเทศกาลและกำลังพล</li>
-            <li><code class="bg-white/70 px-1.5 py-0.5 rounded">Daily_Services</code> — สถิติผู้เข้าใช้บริการรายวัน</li>
-            <li><code class="bg-white/70 px-1.5 py-0.5 rounded">Daily_Accidents</code> — อุบัติเหตุแยกตาม 5 หมวดทางหลวง</li>
-            <li><code class="bg-white/70 px-1.5 py-0.5 rounded">Units</code> — รายชื่อหมวดทางหลวง</li>
-            <li><code class="bg-white/70 px-1.5 py-0.5 rounded">Export_Log</code> — ประวัติการส่งออกรายงาน</li>
-          </ul>
+          <h3 class="text-sm font-semibold text-obsidian-900 mb-1.5">4. การบันทึกข้อมูล</h3>
+          <p>เลือกเทศกาลและปีให้ถูกต้องก่อนกรอกข้อมูล ระบบเก็บร่างและบันทึกอัตโนมัติเมื่อเชื่อมต่อได้ ตรวจสถานะการบันทึกก่อนส่งออกรายงาน</p>
         </div>
       </div>
     </div>
