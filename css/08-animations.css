@@ -11,20 +11,12 @@
   0% { transform: translateX(-120%) skewX(-18deg); }
   100% { transform: translateX(220%) skewX(-18deg); }
 }
-/* Smooth content transition: a themed, curved veil reveals the page from its top. */
-@keyframes pageLiquidWave {
-  0% { transform:translate3d(0,-5%,0); opacity:.36; }
-  35% { opacity:.32; }
-  78% { opacity:.10; }
-  100% { transform:translate3d(0,110%,0); opacity:0; }
+/* Gentle page fade; the new page is immediately interactive while it becomes visible. */
+@keyframes pageFadeIn {
+  from { opacity: .08; }
+  to { opacity: 1; }
 }
-@keyframes pageLiquidContent {
-  from { opacity:.88; transform:translate3d(0,5px,0); }
-  to { opacity:1; transform:translate3d(0,0,0); }
-}
-.page-enter { animation:pageLiquidContent 1s cubic-bezier(.4,0,.2,1); }
-#pageWaveOverlay { position:fixed; left:0; right:0; bottom:0; top:var(--page-wave-top,0px); z-index:35; pointer-events:none; background:linear-gradient(150deg,var(--accent-1,#DFC78B),var(--accent-2,#C9A24D)); clip-path:polygon(0 2%,6.25% 1.4%,12.5% 1%,18.75% 1.1%,25% 1.6%,31.25% 2.3%,37.5% 2.9%,43.75% 3.2%,50% 3.1%,56.25% 2.8%,62.5% 2.2%,68.75% 1.6%,75% 1.2%,81.25% 1.1%,87.5% 1.4%,93.75% 2%,100% 2.8%,100% 100%,0 100%); animation:pageLiquidWave 1s cubic-bezier(.4,0,.2,1) both; }
-@media(prefers-reduced-motion:reduce){#pageWaveOverlay{display:none!important;animation:none!important;}}
+.page-enter { animation:pageFadeIn 1.5s ease-in-out both; }
 
 .ripple-host {
   position: relative;
