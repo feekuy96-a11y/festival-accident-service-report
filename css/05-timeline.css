@@ -105,3 +105,5 @@
 .dash-outline-labels-v17 #dashDatePill { flex:0 1 auto; min-width:0; }
 .dash-outline-labels-v17 #dashCumDayBadgeWrap { flex:none; position:relative; }
 @media(min-width:640px){.dash-outline-labels-v17{left:20px;max-width:calc(100% - 40px);}}
+
+.dash-timeline-outline-v17 > div:first-child { justify-content:flex-end; }
