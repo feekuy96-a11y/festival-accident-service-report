@@ -265,14 +265,14 @@ function initApp() {
   if (autoToggleEl) {
     autoToggleEl.addEventListener("change", (e) => {
       brand.autoFestivalTheme = e.target.checked;
-      saveBrand(); applyBrandUI();
+      saveBrand(); applyBrandUI(); updateProgressBadges(getActiveCampaign(), getDayList(getActiveCampaign()));
       showToast(brand.autoFestivalTheme ? "เปิดเปลี่ยนสีตามเทศกาลแล้ว" : "ใช้ธีมสีที่เลือกเองแล้ว");
     });
   }
   document.querySelectorAll("[data-theme-choice]").forEach(btn => {
     btn.addEventListener("click", () => {
+      if (brand.autoFestivalTheme !== false) return;
       brand.theme = btn.dataset.themeChoice;
-      brand.autoFestivalTheme = false;
       saveBrand(); applyBrandUI(); updateProgressBadges(getActiveCampaign(), getDayList(getActiveCampaign()));
       showToast(`เปลี่ยนธีมเป็น ${btn.textContent.trim()} แล้ว`);
     });

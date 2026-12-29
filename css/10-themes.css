@@ -175,3 +175,15 @@ body[data-theme="minimal"] {
   background: linear-gradient(135deg, var(--shell-1) 0%, var(--shell-2) 100%) !important;
   border-color: var(--accent-border) !important;
 }
+
+/* Native accessible settings switch; mode affects the existing theme variables only. */
+.festival-theme-switch{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border:1px solid var(--accent-border);border-radius:999px;background:rgba(255,255,255,.8);font-size:11px;font-weight:600;color:#334155;cursor:pointer;user-select:none}
+.festival-theme-switch-input{position:absolute;inline-size:1px;block-size:1px;opacity:0}
+.festival-theme-switch-track{position:relative;flex:0 0 42px;inline-size:42px;block-size:24px;border-radius:999px;background:#94A3B8;transition:background .2s ease}
+.festival-theme-switch-track::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;inline-size:18px;block-size:18px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 4px rgba(15,23,42,.24);transition:transform .2s ease}
+.festival-theme-switch-input:checked+.festival-theme-switch-track{background:linear-gradient(145deg,var(--shell-2),var(--shell-1))}
+.festival-theme-switch-input:checked+.festival-theme-switch-track::after{transform:translateX(18px)}
+.festival-theme-switch-input:focus-visible+.festival-theme-switch-track{outline:3px solid var(--accent-text-dark);outline-offset:3px}
+.festival-theme-switch-state{color:var(--accent-text-dark);min-inline-size:22px;text-align:center}
+#festivalPaletteBox[hidden],#manualPaletteBox[hidden],#config-save-status-v3[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.festival-theme-switch-track,.festival-theme-switch-track::after{transition:none}}

@@ -40,3 +40,10 @@
 }
 .btn-obsidian:hover { filter: brightness(1.12); }
 .btn-obsidian:active { transform: scale(0.97); }
+
+/* Shared festival/year header: centre native select labels, keep the browser arrow and interaction. */
+#quickCampaignSelect,#quickYearSelect{
+  text-align:center;
+  text-align-last:center;
+  padding-inline:0.75rem;
+}
