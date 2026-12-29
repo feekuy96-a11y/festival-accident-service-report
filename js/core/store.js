@@ -107,7 +107,7 @@ function dashOrNum(n) { return n > 0 ? n.toLocaleString("en-US") : "-"; }
 function dashOrVal(v) {
   if (v === "" || v === null || v === undefined) return "-";
   const n = Number(v);
-  return Number.isFinite(n) && n >= 0 ? n.toLocaleString("en-US") : "-";
+  return Number.isFinite(n) && n > 0 ? n.toLocaleString("en-US") : "-";
 }
 function excelNumOrDash(v) {
   if (v === "" || v === null || v === undefined) return "-";
