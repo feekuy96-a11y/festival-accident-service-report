@@ -108,3 +108,17 @@
  .floating-field-v13>input[type="number"].floating-input-v13::placeholder{opacity:1;}
  .floating-field-v13:has(>input[type="number"].floating-input-v13)> .floating-caption-v13{top:0;right:9px;padding:0 4px;background:#fff;border-radius:4px;font-size:10.5px;font-weight:600;color:var(--accent-text-dark,#475569);}
 }
+
+/* Shared theme-aware chevron for native selects and expandable summaries. */
+:root{--shared-chevron-v23:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 9.25 12 14.75 17.5 9.25' fill='none' stroke='black' stroke-width='2.55' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
+.shared-chevron-select-v23{display:block;position:relative;min-width:0;}
+.shared-chevron-select-v23>select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;padding-inline-end:30px!important;}
+#quickCampaignSelect,#quickYearSelect{padding-inline-start:10px!important;padding-inline-end:29px!important;}
+.shared-chevron-select-v23::after,.history-day-summary-v20::after{content:"";display:block;width:19px;height:19px;flex-shrink:0;background:var(--accent-text-dark,#475569);-webkit-mask:var(--shared-chevron-v23) center/contain no-repeat;mask:var(--shared-chevron-v23) center/contain no-repeat;transition:transform .2s cubic-bezier(.22,.65,.2,1);pointer-events:none;}
+.shared-chevron-select-v23::after{position:absolute;right:8px;top:50%;transform:translateY(-50%);}
+.shared-chevron-select-v23:has(>select:disabled)::after{opacity:.45;}
+@supports selector(select:open){.shared-chevron-select-v23:has(>select:open)::after{transform:translateY(-50%) rotate(180deg);}}
+.thai-calendar-nav-v19>.calendar-month-wrap-v23{padding:0;border:0;background:none;min-height:38px;}
+.calendar-month-wrap-v23>select{height:38px;border:1px solid var(--accent-border,#dbe1e9);border-radius:10px;background:#fff;padding-inline-start:5px;font-size:13px;text-align:center;}
+.calendar-month-wrap-v23::after{right:4px;width:16px;height:16px;}
+@media(prefers-reduced-motion:reduce){.shared-chevron-select-v23::after,.history-day-summary-v20::after{transition:none;}}
