@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/03-glass.css?v=20261230-silver" />
   <link rel="stylesheet" href="css/04-navigation.css?v=20261230-history" />
   <link rel="stylesheet" href="css/05-timeline.css?v=20261230-history-chevron" />
-  <link rel="stylesheet" href="css/06-forms.css?v=20261230-history-chevron" />
+  <link rel="stylesheet" href="css/06-forms.css?v=20261230-share" />
   <link rel="stylesheet" href="css/07-feedback.css" />
   <link rel="stylesheet" href="css/08-animations.css?v=20261230-fade1500" />
   <link rel="stylesheet" href="css/09-kpi-cards.css" />
@@ -514,19 +514,17 @@
               </select>
             </label>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btnPreviewReportV5" type="button" class="ripple-host min-h-[44px] px-3 rounded-xl border border-obsidian-900/10 text-obsidian-900 text-xs font-bold inline-flex items-center justify-center gap-1.5" disabled>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span>ดูตัวอย่าง</span>
-            </button>
+          <div class="export-action-row-v25">
             <button id="btnDownloadReportV5" type="button" class="ripple-host min-h-[44px] px-3 rounded-xl btn-gold text-xs font-bold inline-flex items-center justify-center gap-1.5" disabled>
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>ดาวน์โหลด</span>
             </button>
+            <button id="btnShareReportV25" type="button" aria-label="แชร์รายงาน JPG" title="แชร์รายงาน JPG" class="ripple-host min-h-[44px] rounded-xl export-share-btn-v25 flex items-center justify-center gap-1.5 text-xs font-bold" disabled><svg aria-hidden="true"></svg><span>แชร์</span></button>
           </div>
+          <div id="exportPreviewJobV25" class="export-preview-job-v25 text-xs text-slate-600" role="status" aria-live="polite" hidden></div>
         </div>
         <div id="exportPreviewPanelV5" class="card-surface rounded-3xl p-2.5 sm:p-6 overflow-x-auto hidden">
           <div class="flex items-center justify-between gap-2 mb-3">
             <span id="exportPreviewLabelV5" class="text-sm font-semibold text-obsidian-900"></span>
-            <button id="btnCancelPreviewV5" type="button" class="ripple-host min-h-[44px] px-3 rounded-xl border border-obsidian-900/10 text-xs font-bold">ปิดตัวอย่าง</button>
           </div>
           <div class="max-w-[820px] mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-obsidian-900/10">
             <canvas id="reportCanvas" width="1806" height="2630" class="block w-full h-auto"></canvas>
@@ -768,7 +766,7 @@
   <script src="js/core/constants.js"></script>
   <script src="js/core/assets.js"></script>
   <script src="js/core/store.js"></script>
-  <script src="js/ui/navigation.js?v=20261230-archive-zero"></script>
+  <script src="js/ui/navigation.js?v=20261230-share"></script>
   <script src="js/pages/dashboard.js?v=20261230-archive-zero"></script>
   <script src="js/pages/history.js?v=20261230-history-preview"></script>
   <script src="js/report/canvas.js"></script>
@@ -777,10 +775,10 @@
   <script src="js/ui/festival.js"></script>
   <script src="js/ui/sync-ui.js?v=20261230-archive-zero"></script>
   <script src="js/ui/branding.js"></script>
-  <script src="js/ui/helpers.js?v=20261230-history-chevron"></script>
+  <script src="js/ui/helpers.js?v=20261230-share"></script>
   <script src="js/services/api.js"></script>
   <script src="js/services/sync.js?v=20261230-export-scope"></script>
-  <script src="js/features/backup-effects.js"></script>
-  <script src="js/app.js?v=20261230-archive-zero"></script>
+  <script src="js/features/backup-effects.js?v=20261230-share"></script>
+  <script src="js/app.js?v=20261230-share"></script>
 </body>
 </html>
