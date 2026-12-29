@@ -165,3 +165,11 @@ function metricStatV3(c,days,field,unit=null){
 function metricTextV3(st){return st.complete?st.sum.toLocaleString("en-US"):st.sum>0?"≥"+st.sum.toLocaleString("en-US"):"—";}
 function completeReportRecordV3(r){if(!r)return false;const all=[...['centerUser','restCount','restUser','allCount','allUser','toiletUser','truckHelp'].map(k=>r.svc?.[k]),...UNITS.flatMap((_,i)=>['event','dead','hurt'].map(k=>r.acc?.[i]?.[k]))];if(r.confirmedEmpty===true)return all.every(v=>!knownMetricV3(v)||Number(v)===0);return all.every(v=>knownMetricV3(v));}
 function reportDayKnownV3(c,day){return !!day&&completeReportRecordV3(c.records[day.iso]);}
+// Per-date local draft; no network mutation until the explicit confirmation.
+function dailyNumericPresentV4(r){return !!r&&(['centerUser','restCount','restUser','allCount','allUser','toiletUser','truckHelp'].some(k=>knownMetricV3(r.svc?.[k]))||UNITS.some((_,i)=>['event','dead','hurt'].some(k=>knownMetricV3(r.acc?.[i]?.[k]))));}
+function dailyDraftDirtyV4(r){return !!r&&(r._dailyDraftV4?.dirty===true||(!r._dailyDraftV4&&!!r.updatedAt&&r.updatedAt!==r.syncSourceUpdatedAt));}
+function hasUnconfirmedDailyDraftsV4(id){const c=store.campaigns[id];return Object.values(c?.records||{}).some(dailyDraftDirtyV4);}
+function persistDailyDraftV4(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(store));return true;}catch(e){showToast('พื้นที่เก็บร่างในเครื่องไม่เพียงพอ กรุณาอย่าเพิ่งปิดหน้าเว็บ');return false;}}
+function beginDailyDraftV4(id,iso,r){if(r._dailyDraftV4?.dirty)return r._dailyDraftV4;const key='day:'+id+':'+iso,pending=isApiEnabled()?readQueue()[key]:null;const legacyDirty=dailyDraftDirtyV4(r);const baseRevision=pending?null:legacyDirty?(typeof r.revision==='string'?r.revision:null):isApiEnabled()?expectedRevision(key,'upsertDay',{campaignId:id}):'';r._dailyDraftV4={dirty:true,baseRevision,baseStamp:pending?.stamp||null,token:Date.now()+'_'+Math.random()};return r._dailyDraftV4;}
+function touchDailyDraftV4(r){const previous=Date.parse(r.updatedAt)||0;r.updatedAt=new Date(Math.max(Date.now(),previous+1)).toISOString();return persistDailyDraftV4();}
+

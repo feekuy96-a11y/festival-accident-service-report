@@ -80,7 +80,7 @@ const CHECK_SVG = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="
 function renderDayPills(containerId, c, days) {
   const wrap = document.getElementById(containerId);
   const flags = days.map(d => hasDayData(c, d.iso));
-  const selectionKey=JSON.stringify([activeCampaignIdV3(),days.map(d=>d.iso),c.selectedDay]);
+  const renderedCampaignId=activeCampaignIdV3(),selectionKey=JSON.stringify([renderedCampaignId,days.map(d=>d.iso),c.selectedDay]);
   const renderKey=JSON.stringify([selectionKey,flags]);
   if(wrap.dataset.renderKey===renderKey&&wrap.childElementCount===Math.max(0,days.length*2-1)){updateProgressBadges(c,days);return;}
   const selectionChanged=wrap.dataset.selectionKey!==selectionKey;
@@ -113,10 +113,11 @@ function renderDayPills(containerId, c, days) {
 
   wrap.querySelectorAll("button").forEach(b => {
     b.addEventListener("click", () => {
-      const selected=days[Number(b.dataset.day)]?.iso,live=getActiveCampaign();
-      if(!selected)return;live.selectedDateV3=selected;const index=getDayList(live).findIndex(d=>d.iso===selected);if(index>=0)live.selectedDay=index;
-      saveStore();
-      syncAllUI();
+      if(activeCampaignIdV3()!==renderedCampaignId||wrap.dataset.selectionKey!==selectionKey)return;
+      const selected=days[Number(b.dataset.day)]?.iso,live=getActiveCampaign(),index=getDayList(live).findIndex(d=>d.iso===selected);
+      if(!selected||index<0){showToast("ไม่พบวันที่เลือกในรอบปัจจุบัน");return;}
+      live.selectedDateV3=selected;live.selectedDay=index;saveStore();
+      if(containerId==="dashDayPills"&&currentPage==="dashboard")switchPage("entry");else syncAllUI();
     });
   });
 
