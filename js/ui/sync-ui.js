@@ -1,4 +1,5 @@
 function syncAllUI(){
+ applyFestivalVibe(store.activeFestival);
  const c=getActiveCampaign(),days=getDayList(c);if(c.selectedDay>=days.length)c.selectedDay=Math.max(0,days.length-1);if(c.selectedDay<0)c.selectedDay=0;
  const selectedDate=days.findIndex(d=>d.iso===c.selectedDateV3);if(selectedDate>=0)c.selectedDay=selectedDate;
  const dayInfo=days[c.selectedDay];
@@ -55,8 +56,6 @@ function renderFestivalPalettePicker() {
   const list = FESTIVAL_PALETTES[mode];
   const activeObj = getActiveFestivalPaletteObj();
   const autoFest = brand.autoFestivalTheme !== false;
-  if (autoFest) document.body.setAttribute("data-fest-palette", activeObj.id);
-  else document.body.removeAttribute("data-fest-palette");
   const box = document.getElementById("festivalPaletteBox");
   const lbl = document.getElementById("festivalPaletteLabel");
   const grid = document.getElementById("festivalPaletteGrid");
