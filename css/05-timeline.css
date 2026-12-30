@@ -193,3 +193,23 @@
 .history-archive-heading-v21{border-bottom:1px solid rgba(15,23,42,.10);margin-bottom:8px;}
 
 @media(max-width:360px){.history-day-info-v20{gap:5px}.history-date-line-v22{gap:4px}.history-day-calendar-v22{width:20px;height:20px;flex-basis:20px}.history-day-status-v20.is-confirmed{padding:2px 6px;font-size:9.5px}}
+
+/* Daily actions stay reachable above the Center FAB without duplicating controls. */
+.entry-timeline-shell-v28{position:relative;margin-top:32px!important;}
+.entry-timeline-shell-v28>.timeline-outline-v17{margin-top:0!important;padding-top:66px!important;}
+.entry-timeline-shell-v28>.entry-primary-actions-v7{position:absolute;top:22px;right:20px;z-index:4;}
+.entry-timeline-footer-v28{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:0!important;}
+.entry-timeline-count-v28 .timeline-entry-progress-v17{position:static;justify-content:flex-start;}
+@media(max-width:1023px){
+ .entry-timeline-shell-v28{margin-top:24px!important;}
+ .entry-timeline-shell-v28>.timeline-outline-v17{padding-top:30px!important;}
+ .entry-timeline-shell-v28>.entry-primary-actions-v7{
+  position:fixed;top:auto;right:auto;left:50%;bottom:calc(max(.75rem,env(safe-area-inset-bottom)) + 91px);
+  transform:translateX(-50%);width:min(calc(100% - 24px),448px);max-width:448px;
+  z-index:35;padding:7px;border-radius:17px;border:1px solid rgba(255,255,255,.9);
+  background:rgba(246,248,252,.92);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 7px 22px -8px rgba(15,23,42,.34);
+ }
+ #page-entry:not(.hidden){padding-bottom:76px;}
+ .entry-timeline-shell-v28>.entry-primary-actions-v7>button{min-height:44px;}
+}

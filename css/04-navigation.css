@@ -141,3 +141,16 @@ button:not(.nav-item):not(.bottom-nav-item)>svg:not(.entry-section-icon-v6){flex
 .bottom-nav .center-fab-v20.active .center-fab-mark-v20{outline:3px solid var(--accent-1,#FDE047);outline-offset:1px;}
 .center-fab-v20:focus-visible{outline:2px solid var(--accent-2,#64748b);outline-offset:4px;}
 @media(max-width:359px){.history-bottom-grid-v20{gap:1px;}.history-bottom-grid-v20 .bottom-nav-item .bottom-icon-wrap{width:36px;}.bottom-nav .center-fab-v20,.center-fab-mark-v20{width:50px;height:50px;}.bottom-nav .center-fab-v20{margin-top:-23px;}}
+
+/* Header context: desktop uses one line, mobile retains a separate selector row. */
+.workspace-header-layout-v28{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title clock" "context context";column-gap:12px;padding-inline:16px;align-items:center;}
+.workspace-header-title-v28{grid-area:title;min-height:64px;}
+.workspace-header-context-v28{grid-area:context;padding-block:8px;min-width:0;}
+.workspace-header-clock-v28{grid-area:clock;}
+@media(min-width:1024px){
+ .workspace-header-layout-v28{display:flex;min-height:64px;gap:12px;padding-inline:32px;}
+ .workspace-header-title-v28{flex:1 1 0;min-width:0;}
+ .workspace-header-context-v28{flex:0 1 320px;min-width:192px;padding-block:0;}
+ .workspace-header-context-v28 #quickCampaignContext{grid-template-columns:minmax(0,1.45fr) minmax(80px,1fr);max-width:none;}
+ .workspace-header-clock-v28{flex:0 0 auto;}
+}
