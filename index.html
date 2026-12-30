@@ -14,9 +14,9 @@
   <link rel="stylesheet" href="css/01-fonts.css" />
   <link rel="stylesheet" href="css/02-base.css" />
   <link rel="stylesheet" href="css/03-glass.css?v=20261230-silver" />
-  <link rel="stylesheet" href="css/04-navigation.css?v=20261230-history" />
-  <link rel="stylesheet" href="css/05-timeline.css?v=20261230-history-chevron" />
-  <link rel="stylesheet" href="css/06-forms.css?v=20261230-report-archive" />
+  <link rel="stylesheet" href="css/04-navigation.css?v=20261230-entry-layout" />
+  <link rel="stylesheet" href="css/05-timeline.css?v=20261230-entry-layout" />
+  <link rel="stylesheet" href="css/06-forms.css?v=20261230-entry-layout" />
   <link rel="stylesheet" href="css/07-feedback.css" />
   <link rel="stylesheet" href="css/08-animations.css?v=20261230-fade1500" />
   <link rel="stylesheet" href="css/09-kpi-cards.css" />
@@ -122,8 +122,8 @@
   <div id="mainWorkspace" class="flex-1 min-w-0 flex flex-col lg:pl-[272px]">
     <!-- Floating Glass Header -->
     <header class="glass-header sticky top-0 z-30">
-      <div class="px-4 lg:px-8 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+      <div class="workspace-header-layout-v28">
+        <div class="workspace-header-title-v28 flex items-center gap-3 min-w-0">
           <button id="btnMobileMenu" type="button" aria-label="เปิด/ปิดเมนู" title="เปิด/ปิดเมนู" class="w-10 h-10 -ml-1 rounded-xl flex items-center justify-center text-obsidian-900 bg-white/40 hover:bg-white/75 border border-white/60 shadow-sm transition shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>
           </button>
@@ -134,7 +134,16 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+      <div class="workspace-header-context-v28">
+        <div id="quickCampaignContext" class="grid grid-cols-2 gap-2 max-w-md w-full" role="group" aria-label="รอบเทศกาลที่แสดง">
+          <span class="shared-chevron-select-v23"><select id="quickCampaignSelect" aria-label="เลือกเทศกาล" class="input-field w-full min-w-0 input-field-compact h-10 px-3 py-1.5 text-xs font-semibold text-obsidian-900 cursor-pointer">
+            <option value="เทศกาลปีใหม่">เทศกาลปีใหม่</option>
+            <option value="เทศกาลสงกรานต์">เทศกาลสงกรานต์</option>
+          </select></span>
+          <span class="shared-chevron-select-v23"><select id="quickYearSelect" aria-label="เลือกปี พ.ศ." class="input-field w-full min-w-0 input-field-compact h-10 px-2.5 py-1.5 text-xs font-semibold text-obsidian-900 font-num cursor-pointer"></select></span>
+        </div>
+      </div>
+        <div class="workspace-header-clock-v28 flex items-center gap-2 shrink-0">
           <!-- Real-time LIVE Clock Pill -->
           <div id="liveClockPill" aria-label="วันและเวลาปัจจุบัน" class="h-10 px-3 rounded-xl bg-white/55 border border-white/75 backdrop-blur-md shadow-sm inline-flex items-center gap-2 text-xs text-obsidian-900 shrink-0 select-none">
             <span class="relative flex h-2 w-2 shrink-0">
@@ -158,15 +167,6 @@
               <line x1="12" y1="17.2" x2="12.01" y2="17.2"/>
             </svg>
           </button>
-        </div>
-      </div>
-      <div class="px-4 lg:px-8 py-2">
-        <div id="quickCampaignContext" class="grid grid-cols-2 gap-2 max-w-md w-full" role="group" aria-label="รอบเทศกาลที่แสดง">
-          <span class="shared-chevron-select-v23"><select id="quickCampaignSelect" aria-label="เลือกเทศกาล" class="input-field w-full min-w-0 input-field-compact h-10 px-3 py-1.5 text-xs font-semibold text-obsidian-900 cursor-pointer">
-            <option value="เทศกาลปีใหม่">เทศกาลปีใหม่</option>
-            <option value="เทศกาลสงกรานต์">เทศกาลสงกรานต์</option>
-          </select></span>
-          <span class="shared-chevron-select-v23"><select id="quickYearSelect" aria-label="เลือกปี พ.ศ." class="input-field w-full min-w-0 input-field-compact h-10 px-2.5 py-1.5 text-xs font-semibold text-obsidian-900 font-num cursor-pointer"></select></span>
         </div>
       </div>
     </header>
@@ -393,8 +393,8 @@
       <!-- =============================================================== -->
       <section id="page-entry" class="hidden space-y-4 sm:space-y-5">
         <!-- Emerald Progress Timeline Ribbon -->
+        <div class="entry-timeline-shell-v28">
         <div class="card-surface rounded-3xl p-4 sm:p-5 space-y-3.5 timeline-outline-v17">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="timeline-outline-labels-v17">
               <div id="entryDatePill" class="inline-flex items-center gap-1.5 pl-3.5 pr-4 pt-2 pb-1.5 rounded-xl max-w-full min-w-0">
                 <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -402,19 +402,18 @@
               </div>
               <span id="entryDayIndexBadgeWrap" class="cum-hang-tag relative inline-flex items-center justify-center px-2.5 py-[2px] rounded-full text-[9.5px] sm:text-[10px] font-bold font-num whitespace-nowrap select-none pointer-events-none" hidden><span id="entryDayIndexBadge"></span></span>
             </div>
-            <div class="flex items-center gap-2.5 timeline-entry-progress-v17">
+          <div id="entryDayPills" class="flex items-start overflow-x-auto timeline-scroll pt-1 pb-0.5 px-1"></div>
+          <div class="entry-timeline-footer-v28"><div class="entry-timeline-count-v28"><div class="flex items-center gap-2.5 timeline-entry-progress-v17">
               <span id="entryProgressBadge" class="shrink-0 text-[11px] font-semibold font-num px-2.5 py-1 rounded-full bg-white/75 border border-obsidian-900/10 text-slate-600">—</span>
-            </div>
-            <div class="entry-primary-actions-v7">
+            </div></div><div class="entry-clear-secondary-v7"><button id="btnClearDay" type="button" class="entry-clear-link-v7">ล้างข้อมูลวันนี้</button></div></div>
+        </div>
+          <div class="entry-primary-actions-v7">
               <button id="btnConfirmEmptyDay" type="button" class="ripple-host min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 rounded-xl border border-emerald-600/30 bg-emerald-50/80 hover:bg-emerald-100/80 text-[11.5px] sm:text-xs font-semibold text-emerald-800 transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
                 <svg id="dailyConfirmIconV6" aria-hidden="true" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 <span id="btnConfirmEmptyLabel">ยืนยันไม่มีข้อมูล</span>
               </button>
               <button id="btnGoExportFromEntry" type="button" class="ripple-host min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-4 rounded-xl btn-gold text-[11.5px] sm:text-xs font-bold whitespace-nowrap">ส่งออก →</button>
             </div>
-          </div>
-          <div id="entryDayPills" class="flex items-start overflow-x-auto timeline-scroll pt-1 pb-0.5 px-1"></div>
-          <div class="entry-clear-secondary-v7"><button id="btnClearDay" type="button" class="entry-clear-link-v7">ล้างข้อมูลวันนี้</button></div>
         </div>
 
         <nav id="entrySectionsNavV6" class="entry-sections-nav-v6" aria-label="หัวข้อบันทึกข้อมูลรายวัน"><div id="entrySectionsStripV6" class="entry-sections-strip-v6"></div></nav>
@@ -425,7 +424,7 @@
               <h2 class="text-sm font-semibold text-obsidian-900">การให้บริการประชาชน</h2>
               <span class="w-7 h-0.5 gold-rule rounded-full"></span>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="entry-service-fields-v28 grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11.5px] font-medium text-slate-600 mb-1.5" for="svcCenterUser">ผู้ใช้ศูนย์ฯ</label>
                 <input id="svcCenterUser" type="number" inputmode="numeric" min="0" placeholder="0" class="input-field w-full px-3 text-sm text-right font-num" />
