@@ -117,6 +117,20 @@ function setupFestivalActionEmojiV18(){
  [['#dashDatePill>svg,#entryDatePill>svg','calendar'],['#btnDownloadReportV5>svg','export'],['#btnShareReportV25>svg','share'],['#exportStudioIconV27','export'],['#exportPreviewCalendarV27','calendar'],['#btnPrevDay>svg','prev'],['#btnNextDay>svg','next'],['#btnHelpModal>svg','help']].forEach(([selector,kind],group)=>document.querySelectorAll(selector).forEach((svg,i)=>setFestivalEmojiV18(svg,kind,kind+'-inline-'+group+'-'+i)));
  for(const [selector,kind] of [['[data-goto="entry"]','edit'],['[data-goto="export"],#btnGoExportFromEntry,#btnBackupJson','export'],['#btnApplyDefaultDates','calendar'],['#btnConfirmOk','check']])document.querySelectorAll(selector).forEach((btn,i)=>ensureFestivalButtonEmojiV18(btn,kind,kind+'-btn-'+i));
 }
+// The stable origin is separate from the single group of real action buttons.
+function setupEntryActionDockV30(){
+ const page=document.getElementById("page-entry"),anchor=page?.querySelector(".entry-action-anchor-v30"),actions=page?.querySelector(".entry-primary-actions-v7"),header=document.querySelector("header.glass-header");
+ if(!page||!anchor||!actions||!header||actions.dataset.dockReadyV30)return;
+ actions.dataset.dockReadyV30="true";
+ const mobile=window.matchMedia("(max-width:1023px)");let frame=0;
+ const sync=()=>{frame=0;const active=mobile.matches&&!page.classList.contains("hidden"),past=active&&anchor.getBoundingClientRect().bottom<=header.getBoundingClientRect().bottom+8;actions.classList.toggle("is-docked-v30",past);};
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(sync);};
+ window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});
+ if(typeof mobile.addEventListener==="function")mobile.addEventListener("change",schedule);
+ if(typeof MutationObserver==="function")new MutationObserver(schedule).observe(page,{attributes:true,attributeFilter:["class"]});
+ if(typeof ResizeObserver==="function")new ResizeObserver(schedule).observe(header);
+ sync();
+}
 function setupDailySectionsV6(){
  const nav=document.getElementById("entrySectionsNavV6"),strip=document.getElementById("entrySectionsStripV6");
  if(!nav||!strip||strip.childElementCount)return;
@@ -126,6 +140,7 @@ function setupDailySectionsV6(){
   const label=document.createElement("span");label.textContent=d.label;b.append(svg,label);b.addEventListener("click",()=>showDailySectionV6(d.key,{reveal:true}));strip.append(b);
  }
  setupFestivalActionEmojiV18();
+ setupEntryActionDockV30();
  showDailySectionV6(entrySectionV6);
  const header=document.querySelector("header.glass-header");if(header&&typeof ResizeObserver==="function"){const observer=new ResizeObserver(refreshEntrySectionOffsetV6);observer.observe(header);}else window.addEventListener("resize",refreshEntrySectionOffsetV6);
 }

@@ -192,17 +192,23 @@
 
 @media(max-width:360px){.history-day-info-v20{gap:5px}.history-date-line-v22{gap:4px}.history-day-calendar-v22{width:20px;height:20px;flex-basis:20px}.history-day-status-v20.is-confirmed{padding:2px 6px;font-size:9.5px}}
 
-/* Daily actions stay reachable above the Center FAB without duplicating controls. */
+/* Daily actions remain in the card until their original position scrolls behind the header. */
 .entry-timeline-shell-v28{position:relative;margin-top:32px!important;}
 .entry-timeline-shell-v28>.timeline-outline-v17{margin-top:0!important;padding-top:66px!important;}
 .entry-timeline-shell-v28>.entry-primary-actions-v7{position:absolute;top:22px;right:20px;z-index:4;}
 .entry-timeline-footer-v28{display:flex;align-items:center;justify-content:flex-end;min-height:40px;gap:8px;margin-top:0!important;}
 .entry-clear-top-v29{position:absolute;left:20px;top:23px;}
+.entry-action-anchor-v30{display:none;pointer-events:none;visibility:hidden;}
 @media(max-width:1023px){
  .entry-timeline-shell-v28{margin-top:24px!important;}
- .entry-timeline-shell-v28>.timeline-outline-v17{padding-top:64px!important;}
+ .entry-timeline-shell-v28{--entry-action-top-v30:66px;--entry-action-height-v30:44px;}
+ .entry-timeline-shell-v28>.timeline-outline-v17{padding-top:calc(var(--entry-action-top-v30) + var(--entry-action-height-v30) + 9px)!important;}
  .entry-clear-top-v29{left:16px;top:21px;}
+ .entry-action-anchor-v30{display:block;position:absolute;top:var(--entry-action-top-v30);left:16px;right:16px;height:var(--entry-action-height-v30);}
  .entry-timeline-shell-v28>.entry-primary-actions-v7{
+  position:absolute;top:var(--entry-action-top-v30);left:16px;right:16px;width:auto;max-width:none;min-height:var(--entry-action-height-v30);
+ }
+ .entry-timeline-shell-v28>.entry-primary-actions-v7.is-docked-v30{
   position:fixed;top:auto;right:auto;left:50%;bottom:calc(max(.75rem,env(safe-area-inset-bottom)) + 91px);
   transform:translateX(-50%);width:min(calc(100% - 24px),448px);max-width:448px;
   z-index:35;padding:7px;border-radius:17px;border:1px solid rgba(255,255,255,.9);
@@ -218,5 +224,5 @@
 .progress-badge-v29.is-complete{background:#059669;color:#fff;border-color:rgba(52,211,153,.5);}
 
 @media(max-width:1023px){
- body:has(#page-entry:not(.hidden)) #toast{bottom:calc(max(.75rem,env(safe-area-inset-bottom)) + 180px);}
+ body:has(#page-entry:not(.hidden) .entry-primary-actions-v7.is-docked-v30) #toast{bottom:calc(max(.75rem,env(safe-area-inset-bottom)) + 180px);}
 }
