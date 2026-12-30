@@ -161,3 +161,19 @@
 @keyframes daily-save-progress-spin-v12 { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce){.daily-save-progress-v12__ring{animation:none;}}
 .daily-save-progress-v12 > [role=status] { text-align:center; }
+
+/* Cursor rain never captures clicks, scroll, focus or layout. */
+#festivalCursorRainV31{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden;user-select:none;}
+.festival-cursor-drop-v31{
+ position:absolute;display:block;pointer-events:none;line-height:1;font-size:var(--cursor-size-v31,18px);
+ font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+ filter:drop-shadow(0 1px 2px rgba(15,23,42,.18));
+ animation:festivalCursorRainFallV31 var(--cursor-life-v31,820ms) ease-out both;
+}
+@keyframes festivalCursorRainFallV31{
+ 0%{transform:translate(-50%,-50%) scale(.7);opacity:0;}
+ 16%{opacity:.9;}
+ 55%{opacity:.72;}
+ 100%{transform:translate(calc(-50% + var(--cursor-drift-v31,0px)),calc(-50% + var(--cursor-fall-v31,65px))) rotate(var(--cursor-spin-v31,0deg)) scale(.85);opacity:0;}
+}
+@media(prefers-reduced-motion:reduce){#festivalCursorRainV31{display:none!important;}}
