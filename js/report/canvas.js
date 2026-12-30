@@ -11,6 +11,11 @@ function reportBannerV11(name){
 }
 function renderReportCanvas() {
   const c=committedCampaignV3(),agency=reportAgencyV11()?.name;if(!c||!agency)return null;
+  return renderReportCanvasForSnapshotV23({campaign:c,agency,festival:store.activeFestival,yearBE:store.activeYearBE},document.getElementById("reportCanvas"));
+}
+// Same renderer, but archive input and target canvas are independent of active UI state.
+function renderReportCanvasForSnapshotV23({campaign:c,agency,festival,yearBE},canvas) {
+  if(!c||!agency||!canvas)return null;
   const days = getDayList(c);if(!days[c.selectedDay])return null;
   const firstDay = days[0];
   const lastDay = days[days.length - 1];
@@ -37,7 +42,6 @@ function renderReportCanvas() {
     (hSvcH1 + hSvcH2 + hSvcH3) + days.length * hSvcRow + hSvcTot +
     hSec3 + (hAccH1 + hAccH2) + UNITS.length * hAccRow + hAccTot + hFooter;
 
-  const canvas = document.getElementById("reportCanvas");
   if (canvas.width !== W || canvas.height !== totalH) {
     canvas.width = W;
     canvas.height = totalH;
@@ -73,7 +77,7 @@ function renderReportCanvas() {
   ctx.fillStyle = COLORS.navy; ctx.fillRect(0, y, W, hNavy);
   ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   setFont(68, true); ctx.fillText(agency, W / 2, y + 54, W-40);
-  setFont(62, true); ctx.fillText(`สรุปอุบัติเหตุและการให้บริการช่วง${store.activeFestival} ปี ${store.activeYearBE}`, W / 2, y + 138);
+  setFont(62, true); ctx.fillText(`สรุปอุบัติเหตุและการให้บริการช่วง${festival} ปี ${yearBE}`, W / 2, y + 138);
   setFont(56, true); ctx.fillText(`ระหว่างวันที่  ${rangeFull}`, W / 2, y + 216);
   y += hNavy;
 
