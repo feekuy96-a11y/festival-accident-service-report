@@ -150,7 +150,10 @@ button:not(.nav-item):not(.bottom-nav-item)>svg:not(.entry-section-icon-v6){flex
 @media(min-width:1024px){
  .workspace-header-layout-v28{display:flex;min-height:64px;gap:12px;padding-inline:32px;}
  .workspace-header-title-v28{flex:1 1 0;min-width:0;}
- .workspace-header-context-v28{flex:0 1 320px;min-width:192px;padding-block:0;}
- .workspace-header-context-v28 #quickCampaignContext{grid-template-columns:minmax(0,1.45fr) minmax(80px,1fr);max-width:none;}
+ .workspace-header-context-v28{flex:0 0 236px;min-width:0;padding-block:0;}
+ .workspace-header-context-v28 #quickCampaignContext{grid-template-columns:minmax(0,146px) minmax(0,82px);max-width:none;}
  .workspace-header-clock-v28{flex:0 0 auto;}
 }
+
+/* Reuse the exact mobile SVG art, including unique per-sidebar gradient IDs. */
+#sidebar .nav-item>svg.festival-emoji-v18{width:26px;height:26px;flex:none;}

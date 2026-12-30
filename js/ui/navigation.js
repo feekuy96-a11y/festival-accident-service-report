@@ -142,23 +142,18 @@ function closeHelpModal() {
   if (saved.focus?.isConnected) saved.focus.focus({ preventScroll: true });
 }
 
+// Shared progress badge: same visual treatment across dashboard, entry, history.
+function setProgressBadgeV29(id,text,complete=false){
+ const el=document.getElementById(id);if(!el)return;
+ el.textContent=text;el.className="progress-badge-v29 font-num";el.classList.toggle("is-complete",!!complete);
+}
 // Progress Badge updater
 function updateProgressBadges(c, days) {
   const doneCount = days.filter(d => hasDayData(c, d.iso)).length;
   const total = days.length;
   const isAll = doneCount === total && total > 0;
   const txt = isAll ? `ครบ ${doneCount}/${total} วัน` : `${doneCount} / ${total} วัน`;
-  const clsDone = "shrink-0 text-[11px] font-semibold font-num px-3 py-1 rounded-full bg-emerald-600 text-white shadow-sm border border-emerald-400/50";
-  const clsProg = "shrink-0 text-[11px] font-semibold font-num px-3 py-1 rounded-full bg-white/75 border border-obsidian-900/10 text-slate-600 shadow-sm";
-  const clsDashDone = "shrink-0 inline-flex items-center justify-center text-[12.5px] sm:text-[13.5px] font-semibold font-num leading-snug px-3.5 pt-2 pb-1.5 rounded-xl bg-emerald-600 text-white shadow-sm border border-emerald-400/50";
-  const clsDashProg = "shrink-0 inline-flex items-center justify-center text-[12.5px] sm:text-[13.5px] font-semibold font-num leading-snug px-3.5 pt-2 pb-1.5 rounded-xl bg-white/80 border border-obsidian-900/10 text-slate-700 shadow-sm";
-  ["dashProgressBadge", "entryProgressBadge"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = txt;
-    if (id === "dashProgressBadge") el.className = isAll ? clsDashDone : clsDashProg;
-    else el.className = isAll ? clsDone : clsProg;
-  });
+  ["dashProgressBadge", "entryProgressBadge"].forEach(id => setProgressBadgeV29(id,txt,isAll));
   const ring = document.getElementById("heroRingCircle");
   const pctEl = document.getElementById("heroRingPct");
   const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;

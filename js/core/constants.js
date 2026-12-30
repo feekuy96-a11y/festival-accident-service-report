@@ -16,6 +16,12 @@ const UNITS = [
 ];
 const YEARS_BE = [2569, 2570, 2571, 2572, 2573, 2574, 2575];
 const MAX_DAYS = 31;
+// Visible daily service controls only; legacy stored/report fields remain intact.
+const SERVICE_ENTRY_FIELDS_V29 = Object.freeze([
+  ["svcCenterUser","centerUser"],["svcRestUser","restUser"],
+  ["svcToiletUser","toiletUser"],["svcTruckHelp","truckHelp"]
+]);
+
 
 // Official DOH Report Colors (strictly preserved for Excel/Canvas/PDF/JPG)
 const COLORS = {
