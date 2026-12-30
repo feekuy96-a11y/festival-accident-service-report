@@ -136,7 +136,7 @@ function initApp() {
   });
 
   // Service inputs
-  [["svcCenterUser", "centerUser"], ["svcRestCount", "restCount"], ["svcRestUser", "restUser"], ["svcAllCount", "allCount"], ["svcAllUser", "allUser"], ["svcToiletUser", "toiletUser"], ["svcTruckHelp", "truckHelp"]]
+  SERVICE_ENTRY_FIELDS_V29
     .forEach(([id, key]) => {
       document.getElementById(id).addEventListener("input", (e) => {
         const val = key === "note" ? e.target.value : sanitizeIntInput(e.target);if(val===null)return;

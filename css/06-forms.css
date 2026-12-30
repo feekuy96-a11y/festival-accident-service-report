@@ -181,17 +181,9 @@
 .report-archive-actions-v23 button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;}
 .report-archive-actions-v23 button:disabled{opacity:.5;cursor:not-allowed;}
 
-/* Seven public-service fields in a single readable row when the panel can fit. */
-#entryServicesV6{container-type:inline-size;}
+/* Four equal daily service inputs; tablet and phone retain a 2-by-2 grid. */
+#entryServicesV6 .entry-service-fields-v28{grid-template-columns:repeat(2,minmax(0,1fr));}
 .entry-service-fields-v28>*{min-width:0;}
 @media(min-width:1024px){
- @container (min-width:560px){
-  #entryServicesV6 .entry-service-fields-v28{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
-  #entryServicesV6 .entry-service-fields-v28>.col-span-2{grid-column:span 2;}
- }
- @container (min-width:680px){
-  #entryServicesV6 .entry-service-fields-v28{grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.34fr);gap:8px;}
-  #entryServicesV6 .entry-service-fields-v28>.col-span-2{grid-column:auto;}
-  #entryServicesV6 .entry-service-fields-v28 .floating-caption-v13{right:6px;max-width:calc(100% - 12px);white-space:nowrap;}
- }
+ #entryServicesV6 .entry-service-fields-v28{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
 }

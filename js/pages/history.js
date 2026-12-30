@@ -17,7 +17,7 @@ function renderHistoryV20(){
  const put=(el,v)=>{const e=document.getElementById(el);if(e)e.textContent=v;};
  const cal=document.getElementById('historyCalendarV22');if(cal)setFestivalEmojiV18(cal,'calendar','history-header-v22');
  put('historyCampaignTitleV20',`${store.activeFestival} ปี ${store.activeYearBE}`);put('historyDateRangeV20',days.length?`${days[0].full} ถึง ${days.at(-1).full}`:'ยังไม่ได้กำหนดช่วงวัน');
- put('historyCycleCountV20',days.length?`ยืนยัน ${count}/${days.length}`:'—');
+ setProgressBadgeV29('historyCycleCountV20',days.length?`ยืนยัน ${count}/${days.length}`:'—',allConfirmed);
  for(const el of [pills])if(el){el.hidden=!canRead||!days.length;el.style.display=canRead&&days.length?'':'none';}
  for(const el of [...host.children].slice(1)){el.hidden=!canRead||!days.length;el.style.display=canRead&&days.length?'':'none';}
  if(!canRead||!days.length){list.replaceChildren();pills.replaceChildren();historySignatureV20='';return;}

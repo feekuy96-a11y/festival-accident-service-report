@@ -86,8 +86,8 @@ function showDailySectionV6(key,{reveal=false}={}){
 }
 function festivalEmojiV18(kind,key){
  const p='fest3d-'+key;
- if(kind==='edit'||kind==='export'){
-  const src=kind==='edit'?document.getElementById('festivalEditEmojiTemplateV20')?.content.querySelector('svg'):document.querySelector('.bottom-nav-item[data-page="export"] .bottom-nav-emoji-v16');
+ if(['edit','export','dashboard','history','settings'].includes(kind)){
+  const src=kind==='edit'?document.getElementById('festivalEditEmojiTemplateV20')?.content.querySelector('svg'):document.querySelector('.bottom-nav-item[data-page="'+kind+'"] .bottom-nav-emoji-v16');
   return src?src.innerHTML.replaceAll('nav3d',p+'-'):'';
  }
  const grad=(name,a,b)=>`<linearGradient id="${p}-${name}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`, fill=name=>`url(#${p}-${name})`;
@@ -109,7 +109,12 @@ function ensureFestivalButtonEmojiV18(btn,kind,key){
  let svg=btn.querySelector(':scope > svg.festival-emoji-v18');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');btn.prepend(svg);}setFestivalEmojiV18(svg,kind,key);btn.classList.add('festival-emoji-action-v18');
 }
 function setupFestivalActionEmojiV18(){
- for(const [selector,kind] of [['#dashDatePill>svg,#entryDatePill>svg','calendar'],['#btnDownloadReportV5>svg','export'],['#btnShareReportV25>svg','share'],['#exportStudioIconV27','export'],['#exportPreviewCalendarV27','calendar'],['#btnPrevDay>svg','prev'],['#btnNextDay>svg','next'],['#btnHelpModal>svg','help']])document.querySelectorAll(selector).forEach((svg,i)=>setFestivalEmojiV18(svg,kind,kind+'-inline-'+i));
+ for(const btn of document.querySelectorAll('#sidebar .nav-item[data-page]')){
+  const kind=btn.dataset.page==='entry'?'edit':btn.dataset.page,svg=btn.querySelector('svg');
+  if(svg)setFestivalEmojiV18(svg,kind,'sidebar-'+btn.dataset.page);
+ }
+
+ [['#dashDatePill>svg,#entryDatePill>svg','calendar'],['#btnDownloadReportV5>svg','export'],['#btnShareReportV25>svg','share'],['#exportStudioIconV27','export'],['#exportPreviewCalendarV27','calendar'],['#btnPrevDay>svg','prev'],['#btnNextDay>svg','next'],['#btnHelpModal>svg','help']].forEach(([selector,kind],group)=>document.querySelectorAll(selector).forEach((svg,i)=>setFestivalEmojiV18(svg,kind,kind+'-inline-'+group+'-'+i)));
  for(const [selector,kind] of [['[data-goto="entry"]','edit'],['[data-goto="export"],#btnGoExportFromEntry,#btnBackupJson','export'],['#btnApplyDefaultDates','calendar'],['#btnConfirmOk','check']])document.querySelectorAll(selector).forEach((btn,i)=>ensureFestivalButtonEmojiV18(btn,kind,kind+'-btn-'+i));
 }
 function setupDailySectionsV6(){
