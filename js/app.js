@@ -312,6 +312,7 @@ function initApp() {
   applyBrandUI();
   hydrateCachedScopeV3();syncAllUI();
   startSync({initialUIReady:true});
+  setupReportArchiveV23();
 }
 
 initApp();

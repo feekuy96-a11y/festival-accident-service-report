@@ -165,3 +165,18 @@
 /* Selected dropdown values align right while leaving the shared chevron unobstructed. */
 .shared-chevron-select-v23>select,#quickCampaignSelect,#quickYearSelect{text-align:right;text-align-last:right;}
 .shared-chevron-select-v23>select option{text-align:right;}
+
+
+/* Saved report image modal (archive capability staged but disabled). */
+.report-archive-modal-v23{width:min(94vw,900px);max-height:92dvh;margin:auto;padding:14px;border:1px solid var(--accent-border,#d5dce6);border-radius:22px;background:#fff;color:#1e293b;box-shadow:0 20px 60px #18263f40;overflow:auto;}
+.report-archive-modal-v23::backdrop{background:#17233488;}
+.report-archive-header-v23{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:#fff;padding:6px 0 12px;z-index:1;}
+.report-archive-header-v23 h2{font-size:14px;font-weight:700;min-width:0;}
+.report-archive-header-v23 button{min-width:44px;min-height:44px;border:1px solid #dbe1e9;border-radius:12px;font-weight:700;}
+.report-archive-modal-v23 [data-status]{font-size:13px;color:#475569;}
+.report-archive-modal-v23 img:not([hidden]){display:block;width:100%;height:auto;margin-top:10px;}
+.report-archive-modal-v23 button:focus-visible{outline:2px solid var(--accent-2,#476c9f);outline-offset:2px;}
+
+.report-archive-actions-v23{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;position:sticky;bottom:0;background:#fff;padding-top:8px;}
+.report-archive-actions-v23 button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;}
+.report-archive-actions-v23 button:disabled{opacity:.5;cursor:not-allowed;}

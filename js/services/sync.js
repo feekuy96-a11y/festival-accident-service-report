@@ -62,6 +62,7 @@ function renderRemoteHoldV2(){
  }
  if(currentPage==="export"&&typeof refreshExportPreviewV5==="function")refreshExportPreviewV5();
  if(currentPage==="history"&&typeof renderHistoryV20==="function")renderHistoryV20();
+ if(typeof closeStaleArchiveModalV23==="function")closeStaleArchiveModalV23();
  renderSyncStatusV3();
 }
 
@@ -365,6 +366,8 @@ async function flushSyncQueue(){
    const cur=readQueue(),active=cur[key];if(active?.stamp===item.stamp){markSyncedV2(key,item,result.revision);
     if(active.next){const next=active.next;if(next.origin==="explicit-config-v3"){configPayloadV3(item.data.campaignId,next,item.data,result.revision);composeConfigLocalV3(item.data.campaignId,next);}else{next.expectedRevision=result.revision;delete next.awaitingProof;if(next.held==="revision_unknown")delete next.held;}cur[key]=next;}
     else delete cur[key];}
+   // Persist archive metadata before removing the acknowledged mutation; duplicate receipts are idempotent.
+   if(typeof queueReportArchiveReceiptV23==="function")queueReportArchiveReceiptV23(item,result);
    if(!writeQueue(cur)){_syncErrorsV3.set(key,"local_storage_failed");break;}_syncErrorsV3.delete(key);renderSyncStatusV3();
   }catch(e){
    const permanent=["conflict","REVISION_CONFLICT","REQUEST_PAYLOAD_CONFLICT","UNCOMMITTED_IDENTITY_HELD","reset_requires_review","invalid_request","CONFIG_RANGE_EXCLUDES_REPORT","CONFIG_PENDING_REPORT_HELD","REPORT_SCOPE_HELD"].includes(e.message);
@@ -455,7 +458,7 @@ async function pullRemoteState(target){
   if((_scopeMutationEpochV3.get(id)||0)!==mutationEpoch){_pullRequestedV3.add(id);return;}
   const before=JSON.stringify(store.campaigns);rememberRemote(id,state,false,globalEpoch===_globalMutationEpochV3);saveScopeCacheV3(id,state);
   resolvePendingConfigV3(id,state.campaigns[id]);resolveFreshGenericV3(id);mergeRemoteCampaign(id,state.campaigns[id]);getActiveCampaign();saveStore();
-  if(id===activeCampaignIdV3()){renderRemoteHoldV2();if(JSON.stringify(store.campaigns)!==before||!oldScope?.verified||oldScope.cached||oldScope.offline)refreshWhenIdle();}
+  if(id===activeCampaignIdV3()){renderRemoteHoldV2();if(JSON.stringify(store.campaigns)!==before||!oldScope?.verified||oldScope.cached||oldScope.offline)refreshWhenIdle();if(typeof reconcileArchiveScopeV23==="function")void reconcileArchiveScopeV23(id,state.campaigns[id]);}
   if(id===activeCampaignIdV3()&&globalEpoch===_globalMutationEpochV3)mergeRemoteBrand(state,globalEpoch).catch(()=>{});flushSyncQueue();renderSyncStatusV3();
  }catch(e){const existing=_scopeStatusV2.get(id);_scopeStatusV2.set(id,existing?.verified?{...existing,cached:true,offline:true}:{verified:false});if(id===activeCampaignIdV3())renderRemoteHoldV2();console.warn("pull failed",e);}
  finally{_pullingIdV3=null;if(typeof notifyCampaignPullDoneV4==="function")notifyCampaignPullDoneV4(id,mutationEpoch,globalEpoch);const next=_pullRequestedV3.values().next().value;if(next)setTimeout(()=>pullRemoteState(next),0);}
