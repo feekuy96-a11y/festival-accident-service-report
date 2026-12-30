@@ -165,6 +165,52 @@ document.addEventListener("pointerdown", (e) => {
   setTimeout(() => dot.remove(), 600);
 }, { passive: true });
 
+// Festival cursor emoji rain: lightweight, event-driven and entirely decorative.
+(function setupFestivalCursorRainV31(){
+ const palette={newyear:["🎉","🎊","🎁","✨","🎇"],songkran:["💦","💧","🌸","🌼","🫧"]};
+ const motion=window.matchMedia("(prefers-reduced-motion: reduce)"),max=20;
+ let layer=null,lastTime=0,lastX=null,lastY=null,touch=null,mode="";
+ const currentMode=()=>document.body?.dataset.festival==="songkran"?"songkran":"newyear";
+ const protectedTarget=e=>!(e.target instanceof Element)||!!e.target.closest("input,textarea,select,[contenteditable=true],[role=dialog],dialog");
+ const enabled=()=>!motion.matches&&!document.hidden;
+ const clear=()=>{layer?.replaceChildren();lastTime=0;lastX=null;lastY=null;};
+ function host(){
+  if(!layer){layer=document.createElement("div");layer.id="festivalCursorRainV31";layer.setAttribute("aria-hidden","true");document.body.append(layer);}
+  return layer;
+ }
+ function rain(x,y,n){
+  if(!enabled()||!Number.isFinite(x)||!Number.isFinite(y)||!document.body)return;
+  const next=currentMode();if(mode!==next){clear();mode=next;}
+  const el=host(),glyphs=palette[mode],random=(a,b)=>a+Math.random()*(b-a);
+  for(let i=0;i<n&&el.childElementCount<max;i++){
+   const drop=document.createElement("span");drop.className="festival-cursor-drop-v31";drop.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+   drop.style.left=x+random(-10,10)+"px";drop.style.top=y+random(-9,5)+"px";
+   drop.style.setProperty("--cursor-drift-v31",random(-23,23)+"px");drop.style.setProperty("--cursor-fall-v31",random(48,90)+"px");
+   drop.style.setProperty("--cursor-spin-v31",random(-35,35)+"deg");drop.style.setProperty("--cursor-size-v31",random(15,21)+"px");
+   const duration=Math.round(random(680,950));drop.style.setProperty("--cursor-life-v31",duration+"ms");
+   let timer;const remove=()=>{clearTimeout(timer);drop.remove();};drop.addEventListener("animationend",remove,{once:true});el.append(drop);timer=setTimeout(remove,duration+100);
+  }
+ }
+ document.addEventListener("pointermove",e=>{
+  if(!enabled()||protectedTarget(e)||e.buttons!==0||(e.pointerType!=="mouse"&&e.pointerType!=="pen"))return;
+  const now=performance.now();if(lastX!==null&&(now-lastTime<65||Math.hypot(e.clientX-lastX,e.clientY-lastY)<12))return;
+  rain(e.clientX,e.clientY,1);lastX=e.clientX;lastY=e.clientY;lastTime=now;
+ },{passive:true});
+ document.addEventListener("pointerdown",e=>{
+  if(!enabled()||protectedTarget(e)||!e.isPrimary)return;
+  if(e.pointerType==="touch"){touch={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()};return;}
+  if(e.button===0&&(e.pointerType==="mouse"||e.pointerType==="pen"))rain(e.clientX,e.clientY,3);
+ },{passive:true});
+ document.addEventListener("pointerup",e=>{
+  if(e.pointerType!=="touch"||!touch||touch.id!==e.pointerId)return;
+  const start=touch;touch=null;if(enabled()&&!protectedTarget(e)&&performance.now()-start.time<500&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<12)rain(e.clientX,e.clientY,2);
+ },{passive:true});
+ document.addEventListener("pointercancel",e=>{if(touch?.id===e.pointerId)touch=null;},{passive:true});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){touch=null;clear();}});
+ if(typeof motion.addEventListener==="function")motion.addEventListener("change",()=>{if(motion.matches){touch=null;clear();}});
+ if(typeof MutationObserver==="function"&&document.body)new MutationObserver(()=>{if(mode&&mode!==currentMode()){clear();mode=currentMode();}}).observe(document.body,{attributes:true,attributeFilter:["data-festival"]});
+})();
+
 // Daily save success: only called by the confirmed matching receipt hook.
 const _dailySuccessSeenV4=new Set();
 let _dailySuccessHideV4=null,_dailySuccessShowV4=null;
